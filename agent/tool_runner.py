@@ -2,6 +2,7 @@ from agent.tool_selector import select_tool
 from tools.registry import get_tool
 from tools.expression import extract_expression
 from tools.file_path import extract_file_path
+from tools.code_extractor import extract_code
 
 
 def run_tool(user_message: str):
@@ -31,5 +32,20 @@ def run_tool(user_message: str):
 
         return tool(file_path)
 
+    if tool_name == "web_search":
+        query = user_message
+
+        return tool(query)
+
+    if tool_name == "code_executor":
+        code = extract_code(user_message)
+
+        if code is None:
+            return None
+
+        return tool(code)
+
     return None
+
     
+
