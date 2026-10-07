@@ -9,4 +9,3 @@ class AgentState:
     context: list[str] = field(default_factory=list)
     result: str = ""
 
-    

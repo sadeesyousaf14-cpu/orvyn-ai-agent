@@ -1,5 +1,16 @@
+from tools.definitions import get_tool_definitions
+
+
 def select_tool(user_message: str):
     message = user_message.lower()
+
+    # Alle verfügbaren Tools laden
+    available_tools = get_tool_definitions()
+
+    tool_names = {
+        tool["name"]
+        for tool in available_tools
+    }
 
     # File Reader
     file_keywords = [
@@ -8,9 +19,13 @@ def select_tool(user_message: str):
         "datei lesen",
         "lies datei",
         "read file",
+        "read the file",
     ]
 
-    if any(keyword in message for keyword in file_keywords):
+    if (
+        "file_reader" in tool_names
+        and any(keyword in message for keyword in file_keywords)
+    ):
         return "file_reader"
 
     # Web Search
@@ -25,7 +40,10 @@ def select_tool(user_message: str):
         "search online",
     ]
 
-    if any(keyword in message for keyword in web_keywords):
+    if (
+        "web_search" in tool_names
+        and any(keyword in message for keyword in web_keywords)
+    ):
         return "web_search"
 
     # Code Executor
@@ -37,12 +55,34 @@ def select_tool(user_message: str):
         "execute code",
     ]
 
-    if any(keyword in message for keyword in code_keywords):
+    if (
+        "code_executor" in tool_names
+        and any(keyword in message for keyword in code_keywords)
+    ):
         return "code_executor"
 
     # Calculator
-    if any(operator in message for operator in ["+", "-", "*", "/"]):
-        return "calculator"
+    if "calculator" in tool_names:
+        calculator_keywords = [
+            "berechne",
+            "rechne",
+            "calculate",
+            "calculation",
+        ]
+
+        has_math_operator = any(
+            operator in message
+            for operator in ["+", "-", "*"]
+        )
+
+        if any(keyword in message for keyword in calculator_keywords):
+            return "calculator"
+
+        if has_math_operator and not any(
+            keyword in message
+            for keyword in file_keywords
+        ):
+            return "calculator"
 
     return None
 

@@ -3,8 +3,12 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from app.llm_interface import LLMProvider
+from app.gemini_provider import GeminiProvider
+
 
 load_dotenv()
+
 
 api_key = os.getenv("OPENAI_API_KEY")
 
@@ -17,16 +21,13 @@ else:
 MODEL = os.getenv("OPENAI_MODEL", "gpt-5-mini")
 
 
+def get_llm_provider() -> LLMProvider:
+    return GeminiProvider()
+
+
 def ask_llm(message: str) -> str:
-    if client is None:
-        return "LLM is not connected yet. Please add an API key later."
-
-    response = client.responses.create(
-        model=MODEL,
-        input=message,
-    )
-
-    return response.output_text
+    provider = get_llm_provider()
+    return provider.generate(message)
 
 
 def ask_with_rag(question: str, context: list[str]) -> str:
@@ -49,4 +50,24 @@ Question:
 
     return ask_llm(prompt)
 
-    
+def build_tool_result_prompt(
+    user_message: str,
+    tool_name: str,
+    tool_result: str
+) -> str:
+    return f"""
+The user asked:
+
+{user_message}
+
+A tool was used:
+
+Tool:
+{tool_name}
+
+Tool result:
+{tool_result}
+
+Use the tool result to answer the user's original question.
+Do not invent information.
+"""
