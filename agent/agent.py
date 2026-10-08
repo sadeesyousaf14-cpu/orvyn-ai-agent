@@ -1,149 +1,157 @@
-import sys
-
-sys.path.append("/app")
-
-from rag.retriever import retrieve
-
-
-class Task:
-
-    def __init__(self, task_id: int, description: str):
-        self.task_id = task_id
-        self.description = description
-        self.status = "pending"
-
-
-class Action:
-
-    def __init__(self, action_type: str, description: str):
-        self.action_type = action_type
-        self.description = description
-
-
-class Observation:
-
-    def __init__(self, result: str):
-        self.result = result
+from agent.state import AgentState
+from agent.planner import create_plan
+from agent.memory import Memory
+from agent.tool_runner import run_tool
+from agent.tool_selector import select_tool
 
 
 class Agent:
 
     def __init__(self):
-        self.state = "idle"
+        self.memory = Memory()
 
-    def run(self, task: Task):
+    def run(self, user_message: str):
+
+        state = AgentState(
+            user_message=user_message
+        )
 
         try:
-
             # 1. Planning
-            self.state = "planning"
-            task.status = "planning"
+            state.plan = create_plan(user_message)
 
-            print("Agent State:", self.state)
-            print("Task ID:", task.task_id)
-            print("Aufgabe:", task.description)
+            print("\n=== AGENT START ===")
+            print("User:", user_message)
 
-            # 2. Running
-            self.state = "running"
-            task.status = "running"
+            print("\n=== PLAN ===")
 
-            print("Agent State:", self.state)
+            for number, step in enumerate(
+                state.plan,
+                start=1
+            ):
+                print(f"{number}. {step}")
 
-            # 3. Agent Steps
-            steps = [
-                "Aufgabe analysieren",
-                "Wissen aus RAG suchen",
-                "Ergebnis verarbeiten"
-            ]
+            # 2. Execute plan
+            while state.current_step < len(state.plan):
 
-            for step_number, step in enumerate(steps, start=1):
+                step = state.plan[state.current_step]
 
-                print("Agent Step:", step_number)
+                print(
+                    f"\n=== STEP {state.current_step + 1} ==="
+                )
                 print("Action:", step)
 
-            # 4. RAG
-            print("RAG: Suche nach relevantem Wissen...")
+                # 3. Tool selection
+                tool_name = select_tool(user_message)
 
-            results = retrieve(task.description)
+                if tool_name is not None:
 
-            print("RAG Treffer:", len(results))
+                    print("Tool:", tool_name)
 
-            for result in results:
+                    tool_result = run_tool(
+                        user_message
+                    )
 
-                print("Score:", result.score)
-                print("Text:", result.payload.get("text"))
-                print("---")
+                    if tool_result is not None:
 
-            # 5. Decision
-            if "Python" in task.description:
+                        observation = str(tool_result)
 
-                decision = "Erstelle einen Lernplan."
+                        print("Observation:", observation)
 
-                action = Action(
-                    "planning",
-                    "Python-Lernplan erstellen"
+                        state.context.append(
+                            f"Tool result: {observation}"
+                        )
+
+                        state.result = observation
+
+                    else:
+
+                        observation = (
+                            "The selected tool "
+                            "did not return a result."
+                        )
+
+                        print(
+                            "Observation:",
+                            observation
+                        )
+
+                else:
+
+                    print("Tool: None")
+
+                    # 4. RAG + LLM
+                    from rag.qdrant import (
+                        get_relevant_context
+                    )
+                    from app.llm import ask_with_rag
+
+                    memory_context = (
+                        self.memory.find(
+                            user_message
+                        )
+                    )
+
+                    rag_context = (
+                        get_relevant_context(
+                            user_message
+                        )
+                    )
+
+                    state.context = (
+                        rag_context +
+                        memory_context
+                    )
+
+                    print(
+                        "RAG Context:",
+                        len(rag_context)
+                    )
+
+                    print(
+                        "Memory Context:",
+                        len(memory_context)
+                    )
+
+                    state.result = ask_with_rag(
+                        user_message,
+                        state.context
+                    )
+
+                    print(
+                        "Observation:",
+                        state.result
+                    )
+
+                # 5. Move to next step
+                state.current_step += 1
+
+                print(
+                    "Next Step:",
+                    state.current_step
                 )
 
-            elif "Retrieval-Augmented Generation" in task.description:
-
-                decision = "Erkläre RAG anhand der gefundenen Informationen."
-
-                action = Action(
-                    "explanation",
-                    "RAG erklären"
-                )
-
-            else:
-
-                decision = "Aufgabe weiter analysieren."
-
-                action = Action(
-                    "analysis",
-                    "Aufgabe analysieren"
-                )
-
-            print("Decision:", decision)
-            print("Action Type:", action.action_type)
-            print("Action:", action.description)
-
-            # 6. Observation
-            observation = Observation(
-                "RAG wurde erfolgreich abgefragt und die Aufgabe wurde verarbeitet."
+            # 6. Save memory
+            self.memory.save(
+                user_message
             )
 
-            print("Observation:", observation.result)
+            # 7. Completed
+            print("\n=== AGENT COMPLETED ===")
+            print("Steps:", state.current_step)
+            print("Result:", state.result)
 
-            # 7. Result
-            result = observation.result
-
-            print("Result:", result)
-
-            # 8. Completed
-            self.state = "completed"
-            task.status = "completed"
-
-            print("Agent State:", self.state)
-            print("Task Status:", task.status)
+            return state
 
         except Exception as e:
 
-            self.state = "error"
-            task.status = "error"
+            print("\n=== AGENT ERROR ===")
+            print("Error:", e)
 
-            print("Agent State:", self.state)
-            print("Task Status:", task.status)
-            print("Agent Error:", e)
+            state.result = (
+                f"Agent error: {e}"
+            )
 
+            return state
 
-if __name__ == "__main__":
-
-    task = Task(
-        1,
-        "Erkläre mir, was Retrieval-Augmented Generation ist und erstelle dazu einen einfachen Lernplan."
-    )
-
-    agent = Agent()
-
-    agent.run(task)
-
-    
+            

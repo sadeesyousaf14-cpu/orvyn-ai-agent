@@ -5,81 +5,376 @@ from agent.tool_runner import run_tool
 from agent.tool_selector import select_tool
 
 
+def decide_next_action(
+    observation: str,
+    current_step: int,
+    total_steps: int
+) -> str:
+
+    if not observation:
+        return "continue"
+
+    if current_step >= total_steps - 1:
+        return "finish"
+
+    observation_lower = observation.lower()
+
+    if "error" in observation_lower:
+        return "continue"
+
+    if "found" in observation_lower:
+        return "continue"
+
+    if "retrieved" in observation_lower:
+        return "continue"
+
+    if "tool" in observation_lower:
+        return "continue"
+
+    return "continue"
+
+
 class Agent:
+
     def __init__(self):
         self.memory = Memory()
 
     def run(self, user_message: str):
+
         state = AgentState(
             user_message=user_message
         )
 
-        state.plan = create_plan(user_message)
+        try:
 
-        # 1. Prüfen, ob ein Tool die Aufgabe erledigen kann
-        tool_name = select_tool(user_message)
-        tool_result = run_tool(user_message)
-
-        if tool_result is not None:
-            # Tool-Ergebnis speichern
-            state.result = str(tool_result)
-
-            # Tool-Ergebnis als Kontext speichern
-            state.context.append(
-                f"Tool result: {tool_result}"
+            # 1. Planning
+            state.plan = create_plan(
+                user_message
             )
 
-            # Prompt für das LLM erstellen
-            from app.llm import build_tool_result_prompt
+            print("\n=== AGENT START ===")
+            print("User:", user_message)
 
-            tool_prompt = build_tool_result_prompt(
-                user_message=user_message,
-                tool_name=tool_name,
-                tool_result=str(tool_result)
+            print("\n=== PLAN ===")
+
+            for number, step in enumerate(
+                state.plan,
+                start=1
+            ):
+                print(
+                    f"{number}. {step}"
+                )
+
+            # 2. Autonomous Agent Loop
+            while state.current_step < len(state.plan):
+
+                step = state.plan[
+                    state.current_step
+                ]
+
+                print(
+                    f"\n=== STEP "
+                    f"{state.current_step + 1} ==="
+                )
+
+                print(
+                    "Action:",
+                    step
+                )
+
+                # =========================================
+                # STEP 1
+                # =========================================
+
+                if step == "Understand the user's request":
+
+                    observation = (
+                        "User request understood."
+                    )
+
+                # =========================================
+                # READ FILE
+                # =========================================
+
+                elif step == "Read the requested file":
+
+                    tool_name = select_tool(
+                        user_message
+                    )
+
+                    if tool_name is not None:
+
+                        print(
+                            "Tool:",
+                            tool_name
+                        )
+
+                        try:
+
+                            tool_result = run_tool(
+                                user_message
+                            )
+
+                            if tool_result is not None:
+
+                                observation = str(
+                                    tool_result
+                                )
+
+                                state.context.append(
+                                    f"Tool result: "
+                                    f"{observation}"
+                                )
+
+                            else:
+
+                                observation = (
+                                    "The tool did not "
+                                    "return a result."
+                                )
+
+                        except Exception as e:
+
+                            observation = (
+                                f"Tool error: {e}"
+                            )
+
+                            print(
+                                "Tool Error:",
+                                e
+                            )
+
+                    else:
+
+                        observation = (
+                            "No suitable tool found."
+                        )
+
+                # =========================================
+                # FIND RELEVANT INFORMATION
+                # =========================================
+
+                elif step == "Find relevant information":
+
+                    tool_name = select_tool(
+                        user_message
+                    )
+
+                    if tool_name is not None:
+
+                        print(
+                            "Tool:",
+                            tool_name
+                        )
+
+                        try:
+
+                            tool_result = run_tool(
+                                user_message
+                            )
+
+                            if tool_result is not None:
+
+                                observation = str(
+                                    tool_result
+                                )
+
+                                state.context.append(
+                                    f"Tool result: "
+                                    f"{observation}"
+                                )
+
+                            else:
+
+                                observation = (
+                                    "The tool did not "
+                                    "return a result."
+                                )
+
+                        except Exception as e:
+
+                            observation = (
+                                f"Tool error: {e}"
+                            )
+
+                            print(
+                                "Tool Error:",
+                                e
+                            )
+
+                    else:
+
+                        from rag.qdrant import (
+                            get_relevant_context
+                        )
+
+                        rag_context = (
+                            get_relevant_context(
+                                user_message
+                            )
+                        )
+
+                        memory_context = (
+                            self.memory.find(
+                                user_message
+                            )
+                        )
+
+                        state.context.extend(
+                            rag_context +
+                            memory_context
+                        )
+
+                        observation = (
+                            f"Found "
+                            f"{len(rag_context)} "
+                            f"relevant RAG results."
+                        )
+
+                # =========================================
+                # USE RETRIEVED INFORMATION
+                # =========================================
+
+                elif step == "Use the retrieved information":
+
+                    from rag.qdrant import (
+                        get_relevant_context
+                    )
+
+                    rag_context = (
+                        get_relevant_context(
+                            user_message
+                        )
+                    )
+
+                    if rag_context:
+
+                        state.context.extend(
+                            rag_context
+                        )
+
+                    observation = (
+                        f"Retrieved "
+                        f"{len(rag_context)} "
+                        f"relevant RAG results."
+                    )
+
+                # =========================================
+                # CREATE FINAL ANSWER
+                # =========================================
+
+                elif step == "Create a useful answer":
+
+                    from app.llm import ask_with_rag
+
+                    state.result = ask_with_rag(
+                        user_message,
+                        state.context
+                    )
+
+                    observation = (
+                        state.result
+                    )
+
+                # =========================================
+                # UNKNOWN STEP
+                # =========================================
+
+                else:
+
+                    observation = (
+                        "Unknown plan step."
+                    )
+
+                # =========================================
+                # OBSERVATION
+                # =========================================
+
+                print(
+                    "Observation:",
+                    observation
+                )
+
+                state.context.append(
+                    f"Observation: {observation}"
+                )
+
+                # =========================================
+                # DECISION
+                # =========================================
+
+                decision = decide_next_action(
+                    observation=observation,
+                    current_step=state.current_step,
+                    total_steps=len(state.plan)
+                )
+
+                print(
+                    "Decision:",
+                    decision
+                )
+
+                # =========================================
+                # NEXT ACTION
+                # =========================================
+
+                if decision == "finish":
+
+                    state.current_step = (
+                        len(state.plan)
+                    )
+
+                else:
+
+                    state.current_step += 1
+
+                    if (
+                        state.current_step
+                        < len(state.plan)
+                    ):
+
+                        print(
+                            "Next Step:",
+                            state.current_step + 1
+                        )
+
+            # 3. Save memory
+            self.memory.save(
+                user_message
             )
 
-            state.context.append(
-                tool_prompt
+            # 4. Completed
+            print(
+                "\n=== AGENT COMPLETED ==="
             )
 
-            # Mock LLM verwenden
-            from app.mock_provider import MockProvider
-
-            provider = MockProvider()
-
-            final_answer = provider.generate(
-                tool_prompt
+            print(
+                "Steps:",
+                len(state.plan)
             )
 
-            # Finale Antwort speichern
-            state.result = final_answer
-
-            self.memory.save(user_message)
+            print(
+                "Result:",
+                state.result
+            )
 
             return state
 
-        # 2. Wenn kein Tool passt:
-        #    RAG + LLM verwenden
-        from rag.qdrant import get_relevant_context
-        from app.llm import ask_with_rag
+        except Exception as e:
 
-        memory_context = self.memory.find(user_message)
+            print(
+                "\n=== AGENT ERROR ==="
+            )
 
-        state.context = get_relevant_context(
-            user_message
-        )
+            print(
+                "Error:",
+                e
+            )
 
-        state.context.extend(memory_context)
+            state.result = (
+                f"Agent error: {e}"
+            )
 
-        self.memory.save(user_message)
+            return state
 
-        state.result = ask_with_rag(
-            user_message,
-            state.context
-        )
-
-        return state
-        
-
-
-        
+            
