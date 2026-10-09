@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manus AI Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>Manus AI Agent</h1>
+            <p>Your personal AI assistant</p>
+        </header>
+
+        <main id="chat-messages">
+            <div class="message assistant">
+                Assalamu Alaikum! Wie kann ich dir helfen?
+            </div>
+        </main>
+
+        <form id="chat-form">
+            <input
+                type="text"
+                id="message-input"
+                placeholder="Schreibe eine Nachricht..."
+                autocomplete="off"
+                required
+            >
+            <button type="submit" id="send-button">Senden</button>
+        </form>
+
+        <p id="status">Bereit</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
