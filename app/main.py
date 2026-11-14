@@ -86,5 +86,23 @@ def chat(request: ChatRequest):
             error=str(e)
         )
 
+
+# ORVYN AI - Model status endpoint
+
+@app.get("/model-status")
+def model_status():
+    from app.llm import get_llm_provider
+
+    provider = get_llm_provider()
+    provider_name = type(provider).__name__
+
+    return {
+        "provider": provider_name,
+        "mode": (
+            "demo"
+            if provider_name == "MockProvider"
+            else "configured"
+        )
+    }
         
           

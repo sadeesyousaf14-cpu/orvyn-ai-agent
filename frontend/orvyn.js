@@ -1,6 +1,6 @@
 
 /* ORVYN AI - FRONTEND CONTROLLER */
-/* Phase 1 - Step 10 */
+/* VisionArc - Phase 2, Step 6 */
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -13,6 +13,8 @@ const newChatButton = document.getElementById("new-chat");
 const modeText = document.querySelector(".input-footer .gold");
 
 let isProcessing = false;
+let currentMode = "Demo Mode";
+let currentProvider = "Unknown";
 
 // Update agent status
 function updateStatus(text, state = "normal") {
@@ -20,19 +22,19 @@ function updateStatus(text, state = "normal") {
   statusText.dataset.state = state;
 }
 
-// Update current mode
+// Update mode label
 function updateMode(text) {
   modeText.textContent = `Auto Agent · ${text}`;
 }
 
-// Scroll to the newest message
+// Scroll to newest message
 function scrollToNewest() {
   requestAnimationFrame(() => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   });
 }
 
-// Automatically resize the input field
+// Resize message input
 function resizeInput() {
   messageInput.style.height = "auto";
 
@@ -44,7 +46,7 @@ function resizeInput() {
   messageInput.style.height = `${newHeight}px`;
 }
 
-// Add a message to the workspace
+// Add a chat message
 function addMessage(text, sender, isError = false) {
   const message = document.createElement("div");
 
@@ -58,7 +60,6 @@ function addMessage(text, sender, isError = false) {
   message.textContent = text;
 
   chatMessages.appendChild(message);
-
   document.body.classList.add("chat-active");
 
   scrollToNewest();
@@ -80,29 +81,55 @@ function setProcessing(processing) {
   );
 }
 
-// Check backend connection
+// Check API and model status
 async function checkHealth() {
   try {
-    const response = await fetch(`${API_URL}/health`);
+    const healthResponse = await fetch(
+      `${API_URL}/health`
+    );
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    if (!healthResponse.ok) {
+      throw new Error("API health check failed");
     }
 
+    const modelResponse = await fetch(
+      `${API_URL}/model-status`
+    );
+
+    if (!modelResponse.ok) {
+      throw new Error("Model status request failed");
+    }
+
+    const data = await modelResponse.json();
+
+    currentProvider = data.provider || "Unknown";
+
+    currentMode = data.mode === "demo"
+      ? "Demo Mode"
+      : "Configured";
+
     if (!isProcessing) {
-      updateStatus("API connected · Demo mode", "success");
+      updateMode(currentMode);
+
+      updateStatus(
+        `Provider: ${currentProvider} · ${currentMode}`,
+        "success"
+      );
     }
 
   } catch (error) {
-    console.error("Health check failed:", error);
+    console.error("Status check failed:", error);
 
     if (!isProcessing) {
-      updateStatus("API offline", "error");
+      updateStatus(
+        "API or model status unavailable",
+        "error"
+      );
     }
   }
 }
 
-// Send message to ORVYN
+// Send a message to ORVYN
 async function sendMessage() {
   const message = messageInput.value.trim();
 
@@ -152,13 +179,17 @@ async function sendMessage() {
       );
 
       updateStatus("Agent error", "error");
+
     } else {
       addMessage(
         data.response || "No response received.",
         "assistant"
       );
 
-      updateStatus("Task completed · Demo mode", "success");
+      updateStatus(
+        `Task completed · ${currentProvider} · ${currentMode}`,
+        "success"
+      );
     }
 
   } catch (error) {
@@ -177,23 +208,24 @@ async function sendMessage() {
   } finally {
     setProcessing(false);
 
-    updateMode("Demo Mode");
+    updateMode(currentMode);
 
     messageInput.focus();
     scrollToNewest();
   }
 }
 
-// Submit the chat form
+// Submit chat
 chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage();
 });
 
-// Automatically resize while typing
+// Resize textarea while typing
 messageInput.addEventListener("input", resizeInput);
 
-// Enter sends, Shift + Enter adds a line
+// Enter sends message
+// Shift + Enter creates new line
 messageInput.addEventListener("keydown", (event) => {
   if (
     event.key === "Enter" &&
@@ -205,7 +237,7 @@ messageInput.addEventListener("keydown", (event) => {
   }
 });
 
-// Reset visible conversation
+// Start new chat
 newChatButton.addEventListener("click", () => {
   if (isProcessing) {
     return;
@@ -218,12 +250,18 @@ newChatButton.addEventListener("click", () => {
   messageInput.value = "";
   resizeInput();
 
-  updateStatus("Ready · Demo mode", "success");
-  updateMode("Demo Mode");
+  updateStatus(
+    `Provider: ${currentProvider} · ${currentMode}`,
+    "success"
+  );
+
+  updateMode(currentMode);
 
   messageInput.focus();
 });
 
-// Initialize
+// Initialize application
 resizeInput();
 checkHealth();
+
+
