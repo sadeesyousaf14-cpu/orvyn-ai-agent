@@ -1,0 +1,187 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORVYN AI | VisionArc</title>
+  <link rel="stylesheet" href="orvyn.css">
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span>V</span> VISIONARC
+      </div>
+
+      <nav class="nav" aria-label="Workspace navigation">
+        <span class="nav-item active">Workspace</span>
+        <span class="nav-item">Chat</span>
+        <span class="nav-item">Agents</span>
+        <span class="nav-item">Memory</span>
+        <span class="nav-item">Files</span>
+        <span class="nav-item">Research</span>
+        <span class="nav-item">Automations</span>
+        <span class="nav-item">Settings</span>
+      </nav>
+
+      <div class="sidebar-footer">
+        ORVYN AI · VisionArc
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+
+      <header class="topbar">
+        <span>ORVYN Workspace</span>
+
+        <button
+          id="new-chat"
+          class="new-chat-btn"
+          type="button"
+        >
+          + New Chat
+        </button>
+      </header>
+
+      <!-- LANDING HERO -->
+      <section class="hero">
+        <div class="logo">V</div>
+
+        <h2>ORVYN <span class="gold">AI</span></h2>
+
+        <p class="brand-subtitle">
+          by VISIONARC &middot; AUTONOMOUS INTELLIGENCE
+        </p>
+
+        <h1>What will you create today?</h1>
+
+        <p class="hero-description">
+          Research. Analyze. Build. Automate.
+        </p>
+      </section>
+
+      <!-- AGENT CHAT -->
+      <section class="agent-input">
+
+        <div
+          id="chat-messages"
+          class="chat-log"
+          role="log"
+          aria-live="polite"
+          aria-label="Chat messages"
+        ></div>
+
+        <form id="chat-form">
+          <textarea
+            id="message-input"
+            placeholder="Describe your task or ask ORVYN AI..."
+            aria-label="Agent task"
+            rows="2"
+            required
+          ></textarea>
+
+          <div class="input-footer">
+            <span class="gold">
+              Auto Agent &middot; Demo Mode
+            </span>
+
+            <button
+              id="send-button"
+              class="send-btn"
+              type="submit"
+            >
+              Send
+            </button>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- FEATURES -->
+      <section class="features">
+        <div class="feature">
+          <h3>Research</h3>
+          <p>Find and analyze information.</p>
+        </div>
+
+        <div class="feature">
+          <h3>Build</h3>
+          <p>Generate code and create projects.</p>
+        </div>
+
+        <div class="feature">
+          <h3>Automate</h3>
+          <p>Plan and execute workflows.</p>
+        </div>
+
+        <div class="feature">
+          <h3>Learn</h3>
+          <p>Understand complex concepts.</p>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <h2 class="section-title">Recent Projects</h2>
+
+      <section class="projects">
+        <div class="feature">
+          <h3>ORVYN AI</h3>
+          <p>Autonomous AI Agent</p>
+        </div>
+
+        <div class="feature">
+          <h3>AEGIS</h3>
+          <p>AI Security Platform</p>
+        </div>
+
+        <div class="feature">
+          <h3>Research API</h3>
+          <p>AI Research Backend</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+
+      <div class="panel-card">
+        <h3>ORVYN Agent</h3>
+        <p id="agent-status" class="status">
+          Connecting to API...
+        </p>
+      </div>
+
+      <div class="panel-card">
+        <h3>Context</h3>
+        <p>Memory interface planned</p>
+      </div>
+
+      <div class="panel-card">
+        <h3>Agent Tools</h3>
+
+        <div class="tool">Code Executor</div>
+        <div class="tool">File Reader</div>
+        <div class="tool">Web Search</div>
+        <div class="tool">Calculator</div>
+
+        <p>Available through backend workflows</p>
+      </div>
+
+      <div class="panel-card">
+        <h3 class="gold">VISIONARC</h3>
+        <p>Build Your Own Arc.</p>
+      </div>
+
+    </aside>
+  </div>
+
+  <script src="orvyn.js"></script>
+</body>
+</html>
+

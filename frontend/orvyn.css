@@ -1,0 +1,717 @@
+﻿
+/* ORVYN AI - VISIONARC DESIGN SYSTEM */
+
+:root {
+  --bg: #080809;
+  --sidebar: #0b0b0d;
+  --panel: #121214;
+  --gold: #d4af37;
+  --text: #f5f5f5;
+  --muted: #929297;
+  --border: #2b2b2e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* MAIN LAYOUT */
+
+.app {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr) 270px;
+  min-height: 100vh;
+}
+
+.sidebar,
+.right-panel {
+  padding: 26px 20px;
+  background: var(--sidebar);
+}
+
+.sidebar {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel {
+  border-left: 1px solid var(--border);
+}
+
+/* SIDEBAR */
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 45px;
+}
+
+.brand span,
+.gold {
+  color: var(--gold);
+}
+
+.nav-item {
+  display: block;
+  padding: 14px 18px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  color: #c1c1c5;
+  font-size: 14px;
+}
+
+.nav-item.active {
+  background: linear-gradient(
+    90deg,
+    #3c2d13,
+    #96712e
+  );
+  color: white;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* WORKSPACE */
+
+.workspace {
+  min-width: 0;
+  padding: 24px 36px 45px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.new-chat-btn {
+  display: none;
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.new-chat-btn:hover {
+  border-color: var(--gold);
+}
+
+/* HERO */
+
+.hero {
+  text-align: center;
+  padding: 65px 0 35px;
+}
+
+.logo {
+  color: var(--gold);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.hero h2 {
+  font-size: 26px;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  margin: 24px 0 12px;
+}
+
+.brand-subtitle,
+.hero-description {
+  color: var(--muted);
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.hero-description {
+  font-size: 17px;
+}
+
+/* CHAT CONTAINER */
+
+.agent-input {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 0 25px #d4af3712;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 350px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.chat-log:empty {
+  display: none;
+}
+
+/* CHAT MESSAGES */
+
+.message {
+  max-width: 85%;
+  padding: 13px 16px;
+  border-radius: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: #302713;
+  border: 1px solid #655026;
+}
+
+.message.assistant {
+  align-self: flex-start;
+  background: #1c1c20;
+  border: 1px solid #343438;
+}
+
+/* MESSAGE INPUT */
+
+#chat-form {
+  width: 100%;
+}
+
+#message-input {
+  display: block;
+  width: 100%;
+  min-height: 65px;
+  padding: 12px 0;
+  resize: vertical;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+#message-input::placeholder {
+  color: var(--muted);
+}
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.input-footer span {
+  font-size: 12px;
+}
+
+.send-btn {
+  background: var(--gold);
+  color: #080809;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.send-btn:hover {
+  background: #e3c45e;
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* FEATURE CARDS */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.feature,
+.panel-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.feature h3 {
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.feature p,
+.panel-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.section-title {
+  margin-top: 42px;
+  font-size: 21px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* RIGHT PANEL */
+
+.panel-card {
+  margin-bottom: 16px;
+}
+
+.panel-card h3 {
+  margin: 0 0 14px;
+}
+
+.status {
+  color: var(--gold) !important;
+}
+
+.tool {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  color: #ccc;
+  font-size: 14px;
+}
+
+/* ACTIVE CHAT MODE */
+
+body.chat-active .workspace {
+  min-height: 100vh;
+}
+
+body.chat-active .hero {
+  padding: 16px 0;
+}
+
+body.chat-active .hero .logo {
+  display: none;
+}
+
+body.chat-active .hero h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+body.chat-active .hero h1,
+body.chat-active .hero-description {
+  display: none;
+}
+
+body.chat-active .features,
+body.chat-active .section-title,
+body.chat-active .projects {
+  display: none;
+}
+
+body.chat-active .new-chat-btn {
+  display: inline-block;
+}
+
+body.chat-active .agent-input {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 350px;
+  margin-top: 14px;
+}
+
+body.chat-active .chat-log {
+  display: flex;
+  flex: 1;
+  max-height: 60vh;
+  min-height: 250px;
+  padding: 10px 2px 20px;
+}
+
+body.chat-active #chat-form {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+  .app {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .right-panel {
+    display: none;
+  }
+
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .app {
+    display: block;
+  }
+
+  .sidebar {
+    padding: 18px;
+  }
+
+  .brand {
+    margin-bottom: 16px;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+    margin: 0;
+    padding: 10px 13px;
+  }
+
+  .workspace {
+    padding: 18px;
+  }
+
+  .hero {
+    padding: 35px 0 25px;
+  }
+
+  .features,
+  .projects {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .agent-input {
+    padding: 15px;
+  }
+
+  .message {
+    max-width: 95%;
+  }
+}
+
+@media (max-width: 450px) {
+  .features,
+  .projects {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* STEP 9 - AGENT LOADING ANIMATION */
+
+.loading-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d4af37;
+}
+
+.loading-message::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border: 2px solid #49402a;
+  border-top-color: #d4af37;
+  border-radius: 50%;
+  animation: orvyn-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes orvyn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* DISABLED BUTTONS */
+
+.new-chat-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* AGENT STATUS */
+
+.status {
+  transition: color 0.2s ease;
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-message::after {
+    animation: none;
+  }
+}
+
+
+/* STEP 10 - CHAT UX IMPROVEMENTS */
+
+/* Keep chat inside the available workspace */
+@media (min-width: 721px) {
+  body.chat-active .workspace {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.chat-active .agent-input {
+    flex: 1;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  body.chat-active .chat-log {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Automatically expanding textarea */
+#message-input {
+  max-height: 150px;
+  resize: none;
+  overflow-y: auto;
+}
+
+/* Clear error messages */
+.message.error-message {
+  border-color: #8c4545;
+  background: #291919;
+  color: #ffb5b5;
+}
+
+/* Dynamic agent status */
+#agent-status[data-state="success"] {
+  color: #90d8a5 !important;
+}
+
+#agent-status[data-state="processing"] {
+  color: #d4af37 !important;
+}
+
+#agent-status[data-state="error"] {
+  color: #f39a9a !important;
+}
+
+/* Mobile chat scrolling */
+@media (max-width: 720px) {
+  body.chat-active .workspace {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  body.chat-active .chat-log {
+    min-height: 220px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+}
+
+
+/* =========================================
+   ORVYN AI - STEP 11
+   RESPONSIVE DESIGN & VISUAL POLISH
+========================================= */
+
+/* Smooth transitions */
+.feature,
+.panel-card,
+.new-chat-btn,
+.send-btn {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Premium card appearance */
+.feature:hover {
+  border-color: #6b562b;
+  box-shadow: 0 6px 22px #d4af370b;
+}
+
+/* Better workspace spacing */
+.workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 52px;
+}
+
+/* Keep text inside cards */
+.feature,
+.panel-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Chat input should never overflow */
+.agent-input,
+#chat-form,
+#message-input {
+  min-width: 0;
+}
+
+/* Medium desktop / tablet */
+@media (max-width: 1100px) {
+  .workspace {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 40px);
+  }
+
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small tablets and phones */
+@media (max-width: 720px) {
+  .workspace {
+    padding: 16px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .hero {
+    padding: 28px 0 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .brand-subtitle {
+    letter-spacing: 1px;
+    line-height: 1.7;
+  }
+
+  .agent-input {
+    width: 100%;
+    border-radius: 14px;
+  }
+
+  .input-footer {
+    flex-wrap: wrap;
+  }
+
+  .nav {
+    padding-bottom: 6px;
+  }
+
+  body.chat-active .agent-input {
+    min-height: 320px;
+  }
+}
+
+/* Narrow phones */
+@media (max-width: 480px) {
+  .features,
+  .projects {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  .feature {
+    padding: 16px;
+  }
+
+  .send-btn {
+    padding: 11px 18px;
+  }
+
+  .message {
+    max-width: 100%;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .feature,
+  .panel-card,
+  .new-chat-btn,
+  .send-btn {
+    transition: none;
+  }
+}
+
+
