@@ -41,6 +41,8 @@ class Agent:
 
     def run(self, user_message: str):
 
+        calculator_result = None
+
         state = AgentState(
             user_message=user_message
         )
@@ -126,6 +128,9 @@ class Agent:
                                     f"{observation}"
                                 )
 
+                                if tool_name == "calculator":
+                                    calculator_result = observation
+
                             else:
 
                                 observation = (
@@ -183,6 +188,9 @@ class Agent:
                                     f"Tool result: "
                                     f"{observation}"
                                 )
+
+                                if tool_name == "calculator":
+                                    calculator_result = observation
 
                             else:
 
@@ -265,12 +273,18 @@ class Agent:
 
                 elif step == "Create a useful answer":
 
-                    from app.llm import ask_with_rag
+                    if calculator_result is not None:
 
-                    state.result = ask_with_rag(
-                        user_message,
-                        state.context
-                    )
+                        state.result = calculator_result
+
+                    else:
+
+                        from app.llm import ask_with_rag
+
+                        state.result = ask_with_rag(
+                            user_message,
+                            state.context
+                        )
 
                     observation = (
                         state.result
@@ -376,5 +390,3 @@ class Agent:
             )
 
             return state
-
-            
