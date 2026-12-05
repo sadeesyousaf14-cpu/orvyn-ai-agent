@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORVYN AI | VisionArc</title>
+
+  <style>
+    :root {
+      --bg: #080809;
+      --panel: #121214;
+      --gold: #d4af37;
+      --text: #f5f5f5;
+      --muted: #929297;
+      --border: #2b2b2e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr) 270px;
+      min-height: 100vh;
+    }
+
+    .sidebar, .right-panel {
+      padding: 26px 20px;
+      background: #0b0b0d;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+    }
+
+    .right-panel {
+      border-left: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      margin-bottom: 48px;
+    }
+
+    .brand span, .gold {
+      color: var(--gold);
+    }
+
+    .nav-item {
+      display: block;
+      padding: 15px 18px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      color: #c1c1c5;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, #3c2d13, #96712e);
+      color: white;
+    }
+
+    .workspace {
+      padding: 24px 36px 50px;
+      min-width: 0;
+    }
+
+    .topbar {
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 22px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 65px 0 35px;
+    }
+
+    .logo {
+      color: var(--gold);
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      margin: 24px 0 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .agent-input {
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: 0 0 25px #d4af3712;
+    }
+
+    .agent-input textarea {
+      width: 100%;
+      min-height: 65px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: white;
+      font: inherit;
+    }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .send-btn {
+      background: var(--gold);
+      color: black;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 700;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .feature, .panel-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px;
+    }
+
+    .feature h3 {
+      color: var(--gold);
+      margin: 0 0 10px;
+    }
+
+    .feature p, .panel-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      margin-top: 42px;
+      font-size: 21px;
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .panel-card {
+      margin-bottom: 16px;
+    }
+
+    .panel-card h3 {
+      margin: 0 0 14px;
+    }
+
+    .status {
+      color: var(--gold);
+    }
+
+    .tool {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 200px minmax(0, 1fr);
+      }
+
+      .right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        padding: 18px;
+      }
+
+      .brand {
+        margin-bottom: 16px;
+      }
+
+      .nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+      }
+
+      .nav-item {
+        white-space: nowrap;
+      }
+
+      .workspace {
+        padding: 18px;
+      }
+
+      .hero {
+        padding-top: 35px;
+      }
+
+      .features, .projects {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand"><span>V</span> VISIONARC</div>
+
+      <nav class="nav" aria-label="Workspace navigation">
+        <span class="nav-item active">Workspace</span>
+        <span class="nav-item">Chat</span>
+        <span class="nav-item">Agents</span>
+        <span class="nav-item">Memory</span>
+        <span class="nav-item">Files</span>
+        <span class="nav-item">Research</span>
+        <span class="nav-item">Automations</span>
+        <span class="nav-item">Settings</span>
+      </nav>
+    </aside>
+
+    <main class="workspace">
+      <div class="topbar">ORVYN Workspace</div>
+
+      <section class="hero">
+        <div class="logo">V</div>
+        <h2>ORVYN <span class="gold">AI</span></h2>
+        <p>by VISIONARC · AUTONOMOUS INTELLIGENCE</p>
+
+        <h1>What will you create today?</h1>
+        <p>Research. Analyze. Build. Automate.</p>
+      </section>
+
+      <section class="agent-input">
+        <textarea
+          placeholder="Describe your task or ask Orvyn AI..."
+          aria-label="Agent task"
+        ></textarea>
+
+        <div class="input-footer">
+          <span class="gold">Auto Agent · Preview</span>
+          <button class="send-btn" disabled>Send</button>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="feature">
+          <h3>Research</h3>
+          <p>Find and analyze information.</p>
+        </div>
+        <div class="feature">
+          <h3>Build</h3>
+          <p>Generate code and create projects.</p>
+        </div>
+        <div class="feature">
+          <h3>Automate</h3>
+          <p>Plan and execute workflows.</p>
+        </div>
+        <div class="feature">
+          <h3>Learn</h3>
+          <p>Understand complex concepts.</p>
+        </div>
+      </section>
+
+      <h2 class="section-title">Recent Projects</h2>
+
+      <section class="projects">
+        <div class="feature">
+          <h3>ORVYN AI</h3>
+          <p>Autonomous AI Agent</p>
+        </div>
+        <div class="feature">
+          <h3>AEGIS</h3>
+          <p>AI Security Platform</p>
+        </div>
+        <div class="feature">
+          <h3>Research API</h3>
+          <p>AI Research Backend</p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-panel">
+      <div class="panel-card">
+        <h3>ORVYN Agent</h3>
+        <p class="status">API status not checked</p>
+      </div>
+
+      <div class="panel-card">
+        <h3>Context</h3>
+        <p>Memory integration planned</p>
+      </div>
+
+      <div class="panel-card">
+        <h3>Agent Tools</h3>
+        <div class="tool">Code Executor</div>
+        <div class="tool">File Reader</div>
+        <div class="tool">Web Search</div>
+        <div class="tool">Calculator</div>
+      </div>
+
+      <div class="panel-card">
+        <h3 class="gold">VISIONARC</h3>
+        <p>Build Your Own Arc.</p>
+      </div>
+    </aside>
+
+  </div>
+</body>
+</html>
+
+
