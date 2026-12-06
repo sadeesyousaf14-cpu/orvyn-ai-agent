@@ -2555,3 +2555,43 @@ h1, h2, .orvyn-bento__value, .orvyn-price-card__amount {
   color: var(--ink-primary);
 }
 
+section[id],
+footer[id] {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .orvyn-hero {
+    min-height: auto;
+    padding: 16px 16px 44px;
+  }
+
+  .orvyn-nav {
+    padding-bottom: 18px;
+  }
+
+  .orvyn-dock {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .orvyn-steps,
+  .orvyn-leverage,
+  .orvyn-stories,
+  .orvyn-challenges,
+  .orvyn-integrations-hub,
+  .orvyn-hitl,
+  .orvyn-pricing,
+  .orvyn-faq {
+    padding: 48px 16px 64px;
+  }
+
+  .orvyn-dark-cta {
+    padding: 12px 16px 48px;
+  }
+
+  .orvyn-dark-cta__box {
+    padding: 48px 20px;
+  }
+}
+

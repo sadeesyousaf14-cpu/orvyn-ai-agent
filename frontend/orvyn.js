@@ -408,4 +408,24 @@ document.querySelectorAll('a[href="#top"]').forEach((link) => {
   });
 });
 
+const navLinks = Array.from(document.querySelectorAll('.orvyn-nav__links a[href^="#"]'));
+const trackedSections = navLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
 
+if (trackedSections.length && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = `#${entry.target.id}`;
+        navLinks.forEach((link) => {
+          link.style.fontWeight = link.getAttribute("href") === id ? "600" : "";
+        });
+      });
+    },
+    { rootMargin: "-25% 0px -60% 0px" }
+  );
+
+  trackedSections.forEach((sec) => observer.observe(sec));
+}
