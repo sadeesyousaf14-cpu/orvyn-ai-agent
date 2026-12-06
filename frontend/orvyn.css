@@ -2440,3 +2440,118 @@ body.chat-active .orvyn-messages {
     display: none;
   }
 }
+
+/* Fallback styling if local asset images are not yet placed in frontend/assets/ */
+.orvyn-hero__portrait[src=""],
+.orvyn-steps__img,
+.orvyn-story__img,
+.orvyn-hitl__photo {
+  background: linear-gradient(135deg, #dce6f3 0%, #f1d9c8 100%);
+}
+
+h1, h2, .orvyn-bento__value, .orvyn-price-card__amount {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+}
+
+.orvyn-step-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: linear-gradient(145deg, #f3f5f9 0%, #f9efe8 100%);
+}
+
+.orvyn-preview-card {
+  width: 100%;
+  padding: 22px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 14px 34px rgba(20, 21, 25, 0.06);
+}
+
+.orvyn-preview-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.orvyn-preview-card__dot {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.orvyn-preview-card__title {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.orvyn-preview-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orvyn-preview-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.orvyn-preview-row strong {
+  color: var(--ink-primary);
+}
+
+.orvyn-step {
+  cursor: pointer;
+  padding: 14px;
+  border-radius: 14px;
+  transition: background 0.15s ease;
+}
+
+.orvyn-step.is-active,
+.orvyn-step:hover {
+  background: var(--bg-soft);
+}
+
+.orvyn-step.is-active .orvyn-step__num {
+  background: #141519;
+  color: #ffffff;
+  border-color: #141519;
+}
+
+.orvyn-hub-node {
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.orvyn-hub-node:hover,
+.orvyn-hub-node.is-selected {
+  transform: translateY(-2px);
+  border-color: #141519;
+  background: #f7f7f8;
+}
+
+.orvyn-hub-scope-bar {
+  max-width: 680px;
+  margin: 24px auto 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.orvyn-hub-scope-bar strong {
+  color: var(--ink-primary);
+}
+

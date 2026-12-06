@@ -209,4 +209,203 @@ document.querySelectorAll("[data-approval]").forEach((btn) => {
   });
 });
 
+const API_BASE = "http://127.0.0.1:8000";
+
+const chatForm = document.getElementById("chat-form");
+const messageInput = document.getElementById("message-input");
+const sendButton = document.getElementById("send-button");
+const chatMessages = document.getElementById("chat-messages");
+const agentStatus = document.getElementById("agent-status");
+const newChatBtn = document.getElementById("new-chat");
+
+function setStatus(text, state = "normal") {
+  if (!agentStatus) return;
+  agentStatus.textContent = text;
+  agentStatus.dataset.state = state;
+}
+
+function resizeInput() {
+  if (!messageInput) return;
+  messageInput.style.height = "auto";
+  messageInput.style.height = Math.min(messageInput.scrollHeight, 160) + "px";
+}
+
+function appendMessage(role, text, isError = false) {
+  if (!chatMessages) return;
+  document.body.classList.add("chat-active");
+  const div = document.createElement("div");
+  div.className = `message ${role}${isError ? " error-message" : ""}`;
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function checkHealth() {
+  try {
+    const res = await fetch(`${API_BASE}/health`);
+    if (!res.ok) throw new Error("Health check failed");
+    const statusRes = await fetch(`${API_BASE}/model-status`);
+    if (statusRes.ok) {
+      const data = await statusRes.json();
+      setStatus(`API connected · ${data.mode}`, "success");
+    } else {
+      setStatus("API connected", "success");
+    }
+  } catch {
+    setStatus("Backend offline (start port 8000)", "error");
+  }
+}
+
+async function sendMessage(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+
+  appendMessage("user", trimmed);
+  if (messageInput) {
+    messageInput.value = "";
+    resizeInput();
+  }
+  if (sendButton) sendButton.disabled = true;
+  setStatus("Agent running...", "normal");
+
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: trimmed }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      appendMessage("assistant", data.error || data.response || "Request failed.", true);
+      setStatus("Error", "error");
+    } else {
+      appendMessage("assistant", data.response);
+      setStatus("API connected", "success");
+    }
+  } catch {
+    appendMessage("assistant", "Could not reach backend on http://127.0.0.1:8000.", true);
+    setStatus("Backend offline", "error");
+  } finally {
+    if (sendButton) sendButton.disabled = false;
+  }
+}
+
+if (chatForm) {
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (messageInput) sendMessage(messageInput.value);
+  });
+}
+
+if (messageInput) {
+  messageInput.addEventListener("input", resizeInput);
+  messageInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      chatForm?.requestSubmit();
+    }
+  });
+}
+
+if (newChatBtn) {
+  newChatBtn.addEventListener("click", () => {
+    if (chatMessages) chatMessages.innerHTML = "";
+    document.body.classList.remove("chat-active");
+  });
+}
+
+document.querySelectorAll(".orvyn-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const prompt = chip.getAttribute("data-prompt") || chip.textContent.trim();
+    if (!messageInput) return;
+    messageInput.value = prompt;
+    resizeInput();
+    messageInput.focus();
+  });
+});
+
+checkHealth();
+
+const stepStates = [
+  {
+    badge: "Step 01 · Rule Setup",
+    title: "“Auto-approve refunds under $100, pause & notify me above $500.”",
+    rows: [
+      ["Trigger", "Refund request created"],
+      ["Threshold", "> $500.00 requires sign-off"],
+      ["Channel", "Mobile + Web Inbox"],
+    ],
+  },
+  {
+    badge: "Step 02 · App Scopes",
+    title: "“Read order history & support threads; draft replies without sending.”",
+    rows: [
+      ["Orders & Billing", "Read + Guarded Refund"],
+      ["Support Inbox", "Read + Draft Reply"],
+      ["CRM Accounts", "Read Tier & Notes"],
+    ],
+  },
+  {
+    badge: "Step 03 · Final Call",
+    title: "“Order #4821 ($640.00) paused — awaiting your one-tap approval.”",
+    rows: [
+      ["Context", "Damaged item photo verified"],
+      ["Draft Reply", "Ready to send on approval"],
+      ["Audit Trail", "Logged with timestamp"],
+    ],
+  },
+];
+
+document.querySelectorAll(".orvyn-step").forEach((stepEl, idx) => {
+  if (idx === 0) stepEl.classList.add("is-active");
+  stepEl.addEventListener("click", () => {
+    document.querySelectorAll(".orvyn-step").forEach((el) => el.classList.remove("is-active"));
+    stepEl.classList.add("is-active");
+
+    const data = stepStates[idx];
+    const badge = document.getElementById("stepPreviewBadge");
+    const title = document.getElementById("stepPreviewTitle");
+    const rows = document.getElementById("stepPreviewRows");
+    if (!data || !badge || !title || !rows) return;
+
+    badge.textContent = data.badge;
+    title.textContent = data.title;
+    rows.innerHTML = data.rows
+      .map(([k, v]) => `<div class="orvyn-preview-row"><span>${k}</span><strong>${v}</strong></div>`)
+      .join("");
+  });
+});
+
+const hubScopeDetails = {
+  Inbox: "Read threads · Draft replies · Never sends external emails without approval.",
+  Orders: "Lookup order status & shipping delays · Flags exceptions before reship.",
+  Billing: "Inspect refund eligibility · Pauses refunds above your threshold.",
+  CRM: "Read customer tier & prior notes · Logs clean summaries after action.",
+  Webhooks: "Signed JSON payloads · Triggers internal backend routes with guardrails.",
+  Docs: "Read runbooks & policy limits · Grounded context without editing source files.",
+};
+
+document.querySelectorAll(".orvyn-hub-node").forEach((node) => {
+  const label = node.textContent.trim();
+  const updateScope = () => {
+    document.querySelectorAll(".orvyn-hub-node").forEach((el) => el.classList.remove("is-selected"));
+    node.classList.add("is-selected");
+    const bar = document.getElementById("orvynHubScopeBar");
+    if (bar && hubScopeDetails[label]) {
+      bar.innerHTML = `<strong>${label}:</strong> ${hubScopeDetails[label]}`;
+    }
+  };
+  node.addEventListener("mouseenter", updateScope);
+  node.addEventListener("click", updateScope);
+});
+
+// Focus prompt input when clicking CTA links pointing to #top
+document.querySelectorAll('a[href="#top"]').forEach((link) => {
+  link.addEventListener("click", () => {
+    setTimeout(() => {
+      messageInput?.focus();
+    }, 350);
+  });
+});
+
 
