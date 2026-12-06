@@ -664,3 +664,18 @@ async function checkAgentStatus() {
   }
 }
 
+document.querySelectorAll(".orvyn-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".orvyn-chip").forEach((c) => c.classList.remove("is-selected"));
+    chip.classList.add("is-selected");
+    const prompt = chip.getAttribute("data-prompt") || chip.textContent.trim();
+    sendPrompt(prompt);
+  });
+});
+
+newChatBtn?.addEventListener("click", () => {
+  const box = document.getElementById("chat-messages");
+  if (box) box.innerHTML = "";
+  document.querySelectorAll(".orvyn-chip").forEach((c) => c.classList.remove("is-selected"));
+});
+

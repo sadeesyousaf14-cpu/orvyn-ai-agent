@@ -2946,3 +2946,63 @@ header[id] {
   }
 }
 
+.orvyn-model-select {
+  appearance: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 21, 25, 0.14);
+  background: #f5f6f8;
+  color: #141519;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.orvyn-msg--thinking {
+  opacity: 0.68;
+  font-style: italic;
+}
+
+#chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding-right: 4px;
+}
+
+.orvyn-msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.orvyn-msg--user {
+  align-self: flex-end;
+  background: #141519;
+  color: #ffffff;
+}
+
+.orvyn-msg--agent {
+  align-self: flex-start;
+  background: #f1f3f6;
+  color: #141519;
+}
+
+.orvyn-chip:hover,
+.orvyn-chip.is-selected {
+  background: #141519;
+  color: #ffffff;
+  border-color: #141519;
+}
+
+#agent-status.is-online {
+  color: #15803d;
+  font-weight: 600;
+}
+
+
