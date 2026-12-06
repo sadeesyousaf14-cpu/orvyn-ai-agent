@@ -750,3 +750,48 @@ function initActiveNavObserver() {
   sections.forEach((sec) => observer.observe(sec));
 }
 
+async function fetchWithTimeout(url, timeoutMs = 2500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkAgentStatus() {
+  const statusEl = document.getElementById("agent-status");
+  if (!statusEl) return;
+
+  statusEl.textContent = "Checking :8000...";
+
+  try {
+    const healthRes = await fetchWithTimeout(`${API_BASE}/health`);
+    if (!healthRes.ok) {
+      throw new Error(`Health status ${healthRes.status}`);
+    }
+
+    let modelLabel = "Port 8000";
+    try {
+      const modelRes = await fetchWithTimeout(`${API_BASE}/model-status`);
+      if (modelRes.ok) {
+        const info = await modelRes.json();
+        if (info?.provider) {
+          modelLabel = info.mode ? `${info.provider} · ${info.mode}` : info.provider;
+        }
+      }
+    } catch {
+      // /model-status optional: Health steht bereits
+    }
+
+    statusEl.textContent = `Online · ${modelLabel}`;
+    statusEl.classList.add("is-online");
+    statusEl.classList.remove("is-offline");
+  } catch {
+    statusEl.textContent = "Offline · Start uvicorn :8000";
+    statusEl.classList.remove("is-online");
+    statusEl.classList.add("is-offline");
+  }
+}
+
