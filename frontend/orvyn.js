@@ -833,3 +833,19 @@ function appendMessage(role, text) {
   box.scrollTop = box.scrollHeight;
 }
 
+document.querySelectorAll("[data-approval]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const group = btn.closest(".orvyn-approval-float__actions") || document;
+    group.querySelectorAll("[data-approval]").forEach((b) => b.classList.remove("is-chosen"));
+    btn.classList.add("is-chosen");
+
+    const approved = btn.getAttribute("data-approval") === "approve";
+    const logLine = approved
+      ? "Approved: Refund of $640.00 for Order #4821 executed & logged."
+      : "Declined: Refund of $640.00 for Order #4821 blocked & logged.";
+    const feedback = document.getElementById("orvynApprovalFeedback");
+    if (feedback) feedback.textContent = logLine;
+    appendMessage("agent", `[HITL] ${logLine}`);
+  });
+});
+
