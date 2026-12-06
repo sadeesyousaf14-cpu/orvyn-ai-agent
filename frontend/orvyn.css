@@ -3005,4 +3005,36 @@ header[id] {
   font-weight: 600;
 }
 
+section.orvyn-section {
+  padding: 72px 24px;
+}
+
+.orvyn-faq__item {
+  border-bottom: 1px solid rgba(20, 21, 25, 0.1);
+  padding: 16px 0;
+}
+
+.orvyn-faq__question {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #141519;
+  cursor: pointer;
+}
+
+.orvyn-faq__answer {
+  margin-top: 10px;
+  color: rgba(20, 21, 25, 0.72);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
 

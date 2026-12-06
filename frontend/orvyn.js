@@ -679,3 +679,35 @@ newChatBtn?.addEventListener("click", () => {
   document.querySelectorAll(".orvyn-chip").forEach((c) => c.classList.remove("is-selected"));
 });
 
+function initPricingToggle() {
+  const toggle = document.getElementById("billing-toggle");
+  const priceEls = document.querySelectorAll("[data-monthly][data-yearly]");
+  const periodEls = document.querySelectorAll("[data-billing-label]");
+  if (!toggle || !priceEls.length) return;
+
+  const updatePrices = () => {
+    const isYearly = Boolean(toggle.checked);
+    priceEls.forEach((el) => {
+      const val = isYearly ? el.getAttribute("data-yearly") : el.getAttribute("data-monthly");
+      if (val) el.textContent = val;
+    });
+    periodEls.forEach((el) => {
+      el.textContent = isYearly ? "billed yearly (-20%)" : "billed monthly";
+    });
+  };
+
+  toggle.addEventListener("change", updatePrices);
+  updatePrices();
+}
+
+function initFaqAccordion() {
+  document.querySelectorAll(".orvyn-faq__question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const answer = btn.nextElementSibling;
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      if (answer) answer.hidden = expanded;
+    });
+  });
+}
+
