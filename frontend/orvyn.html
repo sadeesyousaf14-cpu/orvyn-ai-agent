@@ -230,4 +230,40 @@
     </div>
   </section>
 
+  <section class="orvyn-approval" aria-labelledby="orvyn-approval-title">
+    <div class="orvyn-approval__grid">
+      <div>
+        <span class="orvyn-approval__eyebrow">Human-in-the-loop</span>
+        <h2 id="orvyn-approval-title" class="orvyn-approval__title">
+          You make the final call on high-impact actions.
+        </h2>
+        <p class="orvyn-approval__desc">
+          Routine lookups and drafts run fast in the background. Whenever an action crosses a limit —
+          like a refund above your threshold or a customer-facing change — Orvyn pauses and asks you.
+        </p>
+        <ul class="orvyn-approval__points">
+          <li>Clear context summary before you approve or reject.</li>
+          <li>Custom thresholds by amount, customer tier, or channel.</li>
+          <li>Full audit trail of who approved what and when.</li>
+        </ul>
+      </div>
+
+      <div class="orvyn-approval__card" aria-label="Beispiel für eine Freigabeanfrage">
+        <div class="orvyn-approval__card-top">
+          <span class="orvyn-approval__status">Approval required</span>
+          <span class="orvyn-approval__ref">Order #4821</span>
+        </div>
+        <h3 class="orvyn-approval__action">Refund $640.00 for damaged shipment</h3>
+        <p class="orvyn-approval__meta">
+          Exceeds $500 auto-approve limit · Photo evidence attached · Reply draft ready.
+        </p>
+        <div class="orvyn-approval__buttons">
+          <button type="button" class="orvyn-btn orvyn-btn--primary" data-approval="approve">Approve</button>
+          <button type="button" class="orvyn-btn orvyn-btn--ghost" data-approval="reject">Decline</button>
+        </div>
+        <p class="orvyn-approval__feedback" id="orvynApprovalFeedback" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   

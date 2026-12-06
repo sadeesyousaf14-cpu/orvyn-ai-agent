@@ -511,3 +511,134 @@ body {
   }
 }
 
+.orvyn-approval {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid #eceef2;
+}
+
+.orvyn-approval__grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.orvyn-approval__eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #69707c;
+  margin-bottom: 10px;
+}
+
+.orvyn-approval__title {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+.orvyn-approval__desc {
+  margin: 0 0 18px;
+  color: #5a606a;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.orvyn-approval__points {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #363c46;
+  font-size: 0.9rem;
+}
+
+.orvyn-approval__card {
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid #dfe3ea;
+  background: #fafbfc;
+  box-shadow: 0 14px 32px rgba(17, 19, 24, 0.06);
+}
+
+.orvyn-approval__card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.orvyn-approval__status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff2d6;
+  color: #6e4700;
+}
+
+.orvyn-approval__ref {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.orvyn-approval__action {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.orvyn-approval__meta {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  color: #5a606a;
+  line-height: 1.45;
+}
+
+.orvyn-approval__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.orvyn-btn {
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.orvyn-btn--primary {
+  border: none;
+  background: #141519;
+  color: #ffffff;
+}
+
+.orvyn-btn--ghost {
+  border: 1px solid #d4d9e2;
+  background: #ffffff;
+  color: #1f242d;
+}
+
+.orvyn-approval__feedback {
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #1f242d;
+  min-height: 1.2em;
+}
+
+@media (max-width: 860px) {
+  .orvyn-approval__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
