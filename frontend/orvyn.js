@@ -791,4 +791,110 @@ document.addEventListener("DOMContentLoaded", () => {
   checkAgentStatus();
 });
 
+function getOfflineDemoReply(prompt, model) {
+  const clean = prompt.toLowerCase();
+  if (clean.includes("refund")) {
+    return `[${model.toUpperCase()} · Demo] Scanned 14 recent refunds: 13 under $500 cleared automatically; Order #4821 ($640.00) held for your approval.`;
+  }
+  if (clean.includes("order")) {
+    return `[${model.toUpperCase()} · Demo] Found 2 delayed shipments; draft customer updates prepared without reshipping until you confirm.`;
+  }
+  if (clean.includes("inbox") || clean.includes("ticket")) {
+    return `[${model.toUpperCase()} · Demo] Triaged 9 support threads: 2 urgent billing escalations prioritized with draft replies ready.`;
+  }
+  if (clean.includes("weekly") || clean.includes("report")) {
+    return `[${model.toUpperCase()} · Demo] Weekly ops summary ready: 98.2% guardrail accuracy, 38h operator time saved, 1 exception pending review.`;
+  }
+  return `[${model.toUpperCase()} · Demo] Prepared guarded execution plan for "${prompt}". Connect FastAPI on :8000 for live backend routing.`;
+}
+
+} catch {
+    thinkingEl?.remove();
+    appendMessage("agent", getOfflineDemoReply(text, selectedModel));
+  }
+
+  function initModalAndExtras() {
+  const modal = document.getElementById("orvynModal");
+  const titleEl = document.getElementById("orvynModalTitle");
+  const form = document.getElementById("orvynModalForm");
+  const feedback = document.getElementById("orvynModalFeedback");
+
+  const openModal = (mode) => {
+    if (!modal) return;
+    if (titleEl) {
+      titleEl.textContent = mode === "login" ? "Log in to Orvyn" : "Get started with Orvyn";
+    }
+    if (feedback) feedback.textContent = "";
+    modal.hidden = false;
+  };
+
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+  };
+
+  document.querySelectorAll("[data-open-modal]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openModal(el.getAttribute("data-open-modal") || "signup");
+    });
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach((el) => {
+    el.addEventListener("click", closeModal);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) closeModal();
+  });
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (feedback) {
+      feedback.textContent = "Workspace rule saved locally. Ready to hand off tasks.";
+    }
+  });
+
+  // Voice button support via Web Speech API if available
+  const voiceBtn = document.querySelector('[data-dock-tool="Voice"]');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (voiceBtn && SpeechRec) {
+    voiceBtn.addEventListener("click", () => {
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      voiceBtn.classList.add("is-listening");
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        const input = document.getElementById("message-input");
+        if (input && transcript) {
+          input.value = transcript;
+          resizeInput();
+          input.focus();
+        }
+      };
+      rec.onend = () => voiceBtn.classList.remove("is-listening");
+      rec.onerror = () => voiceBtn.classList.remove("is-listening");
+      rec.start();
+    });
+  }
+
+  // Timestamped audit note on HITL decision
+  const approvalCard = document.querySelector(".orvyn-approval-float");
+  if (approvalCard && !approvalCard.querySelector(".orvyn-approval-float__log")) {
+    const logEl = document.createElement("div");
+    logEl.className = "orvyn-approval-float__log";
+    logEl.textContent = "Audit trail: Waiting for operator decision";
+    approvalCard.appendChild(logEl);
+
+    approvalCard.querySelectorAll("[data-approval]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const actionLabel = btn.getAttribute("data-approval") === "approve" ? "APPROVED" : "DECLINED";
+        logEl.textContent = `Audit trail: ${actionLabel} · Order #4821 · ${timeStr}`;
+      });
+    });
+  }
+}
+
+
+
 

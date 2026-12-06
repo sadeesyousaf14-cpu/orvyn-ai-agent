@@ -604,3 +604,28 @@
   <button type="submit" id="send-button" class="orvyn-send-btn" aria-label="Run agent">↑</button>
 </div>
 
+<div class="orvyn-modal" id="orvynModal" hidden role="dialog" aria-modal="true" aria-labelledby="orvynModalTitle">
+  <div class="orvyn-modal__backdrop" data-close-modal></div>
+  <div class="orvyn-modal__dialog">
+    <div class="orvyn-modal__head">
+      <h3 id="orvynModalTitle">Get started with Orvyn</h3>
+      <button type="button" class="orvyn-modal__close" data-close-modal aria-label="Close modal">×</button>
+    </div>
+    <p class="orvyn-modal__desc">
+      Connect your workspace rules and test guarded agent workflows in minutes.
+    </p>
+    <form class="orvyn-modal__form" id="orvynModalForm">
+      <label class="orvyn-modal__field">
+        <span>Work email</span>
+        <input type="email" required placeholder="you@company.com" />
+      </label>
+      <label class="orvyn-modal__field">
+        <span>Default approval cap ($)</span>
+        <input type="number" min="0" step="50" value="500" />
+      </label>
+      <button type="submit" class="orvyn-btn-dark orvyn-modal__submit">Continue to Orvyn</button>
+    </form>
+    <p class="orvyn-modal__feedback" id="orvynModalFeedback" role="status" aria-live="polite"></p>
+  </div>
+</div>
+

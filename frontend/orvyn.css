@@ -1620,3 +1620,113 @@ a:focus-visible {
   }
 }
 
+.orvyn-modal[hidden] {
+  display: none;
+}
+
+.orvyn-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.orvyn-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 19, 24, 0.52);
+  backdrop-filter: blur(6px);
+}
+
+.orvyn-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+}
+
+.orvyn-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.orvyn-modal__head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.orvyn-modal__close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+  color: var(--ink-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.orvyn-modal__desc {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.orvyn-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.orvyn-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.orvyn-modal__field input {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.orvyn-modal__submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.orvyn-modal__feedback {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #15803d;
+  min-height: 1.2em;
+}
+
+.orvyn-approval-float__log {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(20, 21, 25, 0.14);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.orvyn-tool-btn.is-listening {
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
