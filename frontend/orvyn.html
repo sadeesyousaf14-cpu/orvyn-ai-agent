@@ -54,16 +54,27 @@
     </div>
 
     <div class="orvyn-dock">
-      <form class="orvyn-prompt" id="orvynPromptForm">
-        <input
-          type="text"
-          id="orvynPromptInput"
+      <div class="orvyn-dock__bar">
+        <span id="agent-status" class="orvyn-status" data-state="normal">Connecting...</span>
+        <button type="button" id="new-chat" class="orvyn-new-chat">New chat</button>
+      </div>
+
+      <div id="chat-messages" class="orvyn-messages" aria-live="polite"></div>
+
+      <form class="orvyn-prompt" id="chat-form">
+        <textarea
+          id="message-input"
           class="orvyn-prompt__input"
+          rows="1"
           placeholder="Describe the work you want to hand off..."
-          autocomplete="off"
-        />
-        <button type="submit" class="orvyn-prompt__btn">Run</button>
+        ></textarea>
+        <button type="submit" id="send-button" class="orvyn-prompt__btn">Run</button>
       </form>
+
+      <div class="input-footer">
+        <span class="gold">Auto Agent · Demo Mode</span>
+        <span>Enter to send · Shift + Enter for new line</span>
+      </div>
 
       <div class="orvyn-chips">
         <button type="button" class="orvyn-chip" data-prompt="Check refunds over $500 and ask me before approving.">Check refunds</button>
@@ -153,6 +164,49 @@
         <span class="orvyn-stat__value">&lt; 5 min</span>
         <p class="orvyn-stat__label">From plain-language rule setup to a live agent workflow.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="orvyn-testimonials" aria-labelledby="orvyn-testimonials-title">
+    <div class="orvyn-testimonials__header">
+      <h2 id="orvyn-testimonials-title" class="orvyn-testimonials__title">
+        Trusted by operators who ship fast.
+      </h2>
+      <p class="orvyn-testimonials__subtitle">
+        Teams cut repetitive triage and billing prep while keeping human sign-off on every critical call.
+      </p>
+    </div>
+
+    <div class="orvyn-testimonials__grid">
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Orvyn pulls order context before I even open a ticket — I only click approve on high-value refunds.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Lukas Weber</strong>
+          <span>Ops Lead · Northwind</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Clear thresholds give us speed without risky auto-replies. Setup took less than five minutes.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Hannah Lindner</strong>
+          <span>Head of Support · Halcyon</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Every action has a clean audit trail. Our team stays in control while routine work runs in the background.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Jonas Keller</strong>
+          <span>Founder · Oakline</span>
+        </footer>
+      </blockquote>
     </div>
   </section>
 
@@ -299,101 +353,6 @@
     </div>
   </section>
 
-  <footer class="orvyn-footer" id="customers">
-    <div class="orvyn-footer__cta">
-      <h2 class="orvyn-footer__title">Ready to hand off the busywork?</h2>
-      <p class="orvyn-footer__subtitle">Set up your first guarded agent in under five minutes.</p>
-      <a href="#top" class="orvyn-nav__cta">Launch Orvyn</a>
-    </div>
-
-    <div class="orvyn-footer__bar">
-      <span>© 2026 Orvyn</span>
-      <div class="orvyn-footer__links">
-        <a href="#product">Product</a>
-        <a href="#integrations">Integrations</a>
-        <a href="#pricing">Pricing</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="orvyn.js"></script>
-</body>
-</html>
-
-<div class="orvyn-dock">
-      <div class="orvyn-dock__bar">
-        <span id="agent-status" class="orvyn-status" data-state="normal">Connecting...</span>
-        <button type="button" id="new-chat" class="orvyn-new-chat">New chat</button>
-      </div>
-
-      <div id="chat-messages" class="orvyn-messages" aria-live="polite"></div>
-
-      <form class="orvyn-prompt" id="chat-form">
-        <textarea
-          id="message-input"
-          class="orvyn-prompt__input"
-          rows="1"
-          placeholder="Describe the work you want to hand off..."
-        ></textarea>
-        <button type="submit" id="send-button" class="orvyn-prompt__btn">Run</button>
-      </form>
-
-      <div class="input-footer">
-        <span class="gold">Auto Agent · Demo Mode</span>
-        <span>Enter to send · Shift + Enter for new line</span>
-      </div>
-
-      <div class="orvyn-chips">
-        <button type="button" class="orvyn-chip" data-prompt="Check refunds over $500 and ask me before approving.">Check refunds</button>
-        <button type="button" class="orvyn-chip" data-prompt="Flag delayed orders and notify me before reshipping.">Order updates</button>
-        <button type="button" class="orvyn-chip" data-prompt="Triage urgent support tickets in inbox and draft replies.">Triage inbox</button>
-        <button type="button" class="orvyn-chip" data-prompt="Summarize weekly operations and highlight anomalies.">Weekly report</button>
-      </div>
-    </div>
-
-<section class="orvyn-testimonials" aria-labelledby="orvyn-testimonials-title">
-    <div class="orvyn-testimonials__header">
-      <h2 id="orvyn-testimonials-title" class="orvyn-testimonials__title">
-        Trusted by operators who ship fast.
-      </h2>
-      <p class="orvyn-testimonials__subtitle">
-        Teams cut repetitive triage and billing prep while keeping human sign-off on every critical call.
-      </p>
-    </div>
-
-    <div class="orvyn-testimonials__grid">
-      <blockquote class="orvyn-quote">
-        <p class="orvyn-quote__text">
-          “Orvyn pulls order context before I even open a ticket — I only click approve on high-value refunds.”
-        </p>
-        <footer class="orvyn-quote__author">
-          <strong>Lukas Weber</strong>
-          <span>Ops Lead · Northwind</span>
-        </footer>
-      </blockquote>
-
-      <blockquote class="orvyn-quote">
-        <p class="orvyn-quote__text">
-          “Clear thresholds give us speed without risky auto-replies. Setup took less than five minutes.”
-        </p>
-        <footer class="orvyn-quote__author">
-          <strong>Hannah Lindner</strong>
-          <span>Head of Support · Halcyon</span>
-        </footer>
-      </blockquote>
-
-      <blockquote class="orvyn-quote">
-        <p class="orvyn-quote__text">
-          “Every action has a clean audit trail. Our team stays in control while routine work runs in the background.”
-        </p>
-        <footer class="orvyn-quote__author">
-          <strong>Jonas Keller</strong>
-          <span>Founder · Oakline</span>
-        </footer>
-      </blockquote>
-    </div>
-  </section>
-  
   <section class="orvyn-faq" id="faq" aria-labelledby="orvyn-faq-title">
     <div class="orvyn-faq__header">
       <span class="orvyn-faq__eyebrow">FAQ</span>
@@ -442,5 +401,25 @@
     </div>
   </section>
 
+  <footer class="orvyn-footer" id="customers">
+    <div class="orvyn-footer__cta">
+      <h2 class="orvyn-footer__title">Ready to hand off the busywork?</h2>
+      <p class="orvyn-footer__subtitle">Set up your first guarded agent in under five minutes.</p>
+      <a href="#top" class="orvyn-nav__cta">Launch Orvyn</a>
+    </div>
 
-  
+    <div class="orvyn-footer__bar">
+      <span>© 2026 Orvyn</span>
+      <div class="orvyn-footer__links">
+        <a href="#product">Product</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="orvyn.js"></script>
+</body>
+</html>
+
