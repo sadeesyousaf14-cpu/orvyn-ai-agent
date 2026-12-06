@@ -12,11 +12,6 @@
 <body>
   <header class="orvyn-hero" id="top">
     <div class="orvyn-hero__bg" aria-hidden="true">
-      <img
-        src="assets/hero-woman.jpg"
-        alt=""
-        class="orvyn-hero__portrait"
-      />
       <div class="orvyn-hero__fade"></div>
     </div>
 
@@ -28,11 +23,11 @@
         </a>
 
         <ul class="orvyn-nav__links">
-          <li><a href="#product">Product</a></li>
-          <li><a href="#agents">Agents</a></li>
-          <li><a href="#integrations">Integrations</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#customers">Customers</a></li>
+          <li><a href="#product" class="orvyn-nav__link">Product</a></li>
+          <li><a href="#agents" class="orvyn-nav__link">Agents</a></li>
+          <li><a href="#integrations" class="orvyn-nav__link">Integrations</a></li>
+          <li><a href="#pricing" class="orvyn-nav__link">Pricing</a></li>
+          <li><a href="#customers" class="orvyn-nav__link">Customers</a></li>
         </ul>
 
         <button type="button" class="orvyn-nav__toggle" id="orvynNavToggle" aria-expanded="false" aria-controls="orvynMobileMenu" aria-label="Toggle navigation">☰</button>
@@ -87,13 +82,18 @@
 
           <div class="orvyn-prompt__bottom">
             <div class="orvyn-prompt__tools">
-              <button type="button" class="orvyn-tool-btn" aria-label="Add context">+</button>
-              <button type="button" class="orvyn-tool-btn" aria-label="Web context">🌐</button>
-              <button type="button" class="orvyn-tool-btn" aria-label="Voice input">🎙️</button>
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Context" aria-label="Add context">+</button>
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Web Search" aria-label="Web context">🌐</button>
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Voice" aria-label="Voice input">🎙️</button>
             </div>
 
             <div class="orvyn-prompt__right">
-              <span class="orvyn-mode-pill"><span class="gold">Auto</span></span>
+              <select id="model-select" class="orvyn-model-select" aria-label="Select AI model">
+                <option value="auto" selected>Auto</option>
+                <option value="gemini">Gemini</option>
+                <option value="claude">Claude</option>
+                <option value="grok">Grok</option>
+              </select>
               <button type="submit" id="send-button" class="orvyn-send-btn" aria-label="Run agent">↑</button>
             </div>
           </div>
@@ -222,9 +222,7 @@
 
     <div class="orvyn-stories__grid">
       <article class="orvyn-story">
-        <div class="orvyn-story__media">
-          <img src="assets/story-1.jpg" alt="Lukas Weber workflow" class="orvyn-story__img" />
-        </div>
+        <div class="orvyn-story__photo" aria-hidden="true"></div>
         <p class="orvyn-story__quote">
           “Orvyn checks order context before I even open the queue — I only approve high-value refunds.”
         </p>
@@ -238,9 +236,7 @@
       </article>
 
       <article class="orvyn-story">
-        <div class="orvyn-story__media">
-          <img src="assets/story-2.jpg" alt="Hannah Lindner workflow" class="orvyn-story__img" />
-        </div>
+        <div class="orvyn-story__photo" aria-hidden="true"></div>
         <p class="orvyn-story__quote">
           “Clear thresholds give us speed without risky auto-replies. Setup took under five minutes.”
         </p>
@@ -254,9 +250,7 @@
       </article>
 
       <article class="orvyn-story">
-        <div class="orvyn-story__media">
-          <img src="assets/story-3.jpg" alt="Jonas Keller workflow" class="orvyn-story__img" />
-        </div>
+        <div class="orvyn-story__photo" aria-hidden="true"></div>
         <p class="orvyn-story__quote">
           “Every action leaves a clean trail. Routine tasks run quietly while critical calls stay ours.”
         </p>
@@ -270,9 +264,7 @@
       </article>
 
       <article class="orvyn-story">
-        <div class="orvyn-story__media">
-          <img src="assets/story-4.jpg" alt="Miriam Bauer workflow" class="orvyn-story__img" />
-        </div>
+        <div class="orvyn-story__photo" aria-hidden="true"></div>
         <p class="orvyn-story__quote">
           “Delayed shipments get flagged with draft updates ready — zero copy-paste chaos across tabs.”
         </p>
@@ -406,7 +398,7 @@
       </div>
 
       <div class="orvyn-hitl__center">
-        <img src="assets/workflow-step.jpg" alt="Approval context preview" class="orvyn-hitl__photo" />
+        <div class="orvyn-hitl__backdrop" aria-hidden="true"></div>
         <div class="orvyn-approval-float" aria-label="Approval card">
           <div class="orvyn-approval-float__head">
             <span class="orvyn-approval-float__tag">Approval required</span>
@@ -415,7 +407,7 @@
           <div class="orvyn-approval-float__title">Refund $640.00 · Damaged parcel</div>
           <div class="orvyn-approval-float__actions">
             <button type="button" class="orvyn-btn-dark" data-approval="approve">Approve</button>
-            <button type="button" class="orvyn-btn-light" data-approval="reject">Decline</button>
+            <button type="button" class="orvyn-btn-light" data-approval="decline">Decline</button>
           </div>
           <p id="orvynApprovalFeedback" class="orvyn-approval-float__feedback" role="status" aria-live="polite"></p>
         </div>
@@ -439,17 +431,18 @@
       </h2>
 
       <div class="orvyn-billing-toggle" role="group" aria-label="Billing interval">
-        <button type="button" class="orvyn-billing-btn is-active" data-billing="monthly">Monthly</button>
-        <button type="button" class="orvyn-billing-btn" data-billing="yearly">
-          Yearly <span class="orvyn-save-pill">-20%</span>
-        </button>
+        <label class="orvyn-billing-switch">
+          <input type="checkbox" id="billing-toggle" />
+          <span>Yearly (-20%)</span>
+        </label>
+        <span data-billing-label>billed monthly</span>
       </div>
     </div>
 
     <div class="orvyn-pricing__grid">
       <article class="orvyn-price-card">
         <div class="orvyn-price-card__tier">Starter</div>
-        <div class="orvyn-price-card__amount" data-monthly="39" data-yearly="31">$39<span>/mo</span></div>
+        <div class="orvyn-price-card__amount" data-monthly="$39/mo" data-yearly="$31/mo">$39/mo</div>
         <p class="orvyn-price-card__desc">For individuals testing guarded workflows and approval rules.</p>
         <ul class="orvyn-price-card__list">
           <li>Up to 3 active agents</li>
@@ -464,7 +457,7 @@
           <span class="orvyn-price-card__tier">Team</span>
           <span class="orvyn-popular-pill">Most popular</span>
         </div>
-        <div class="orvyn-price-card__amount" data-monthly="159" data-yearly="127">$159<span>/mo</span></div>
+        <div class="orvyn-price-card__amount" data-monthly="$159/mo" data-yearly="$127/mo">$159/mo</div>
         <p class="orvyn-price-card__desc">For ops and support teams running daily multi-app workflows.</p>
         <ul class="orvyn-price-card__list">
           <li>Unlimited agents &amp; thresholds</li>
@@ -601,92 +594,4 @@
 </body>
 </html>
 
-<div class="orvyn-story__media orvyn-story__media--tone" aria-hidden="true">
-  <span class="orvyn-story__tag">Live Workflow</span>
-</div>
-
-<div class="orvyn-hitl__backdrop" aria-hidden="true">
-  <span class="orvyn-hitl__backdrop-label">Guardrail Policy · Threshold $500</span>
-</div>
-
-<select id="model-select" class="orvyn-model-select" aria-label="Select AI model">
-  <option value="auto" selected>Auto</option>
-  <option value="gemini">Gemini</option>
-  <option value="claude">Claude</option>
-  <option value="grok">Grok</option>
-</select>
-
-<article class="orvyn-story">
-  <div class="orvyn-story__photo" aria-hidden="true"></div>
-  <p class="orvyn-story__quote">
-    “We cut manual refund triage down to minutes while keeping every high-value payout under review.”
-  </p>
-  <div class="orvyn-story__author">
-    <span class="orvyn-story__avatar" aria-hidden="true">LW</span>
-    <div>
-      <div class="orvyn-story__name">Lukas Weber</div>
-      <div class="orvyn-story__role">Ops Lead · Northwind</div>
-    </div>
-  </div>
-</article>
-
-<article class="orvyn-story">
-  <div class="orvyn-story__photo" aria-hidden="true"></div>
-  <p class="orvyn-story__quote">
-    “Order status lookups and routine inbox tags run automatically before the team even opens the queue.”
-  </p>
-  <div class="orvyn-story__author">
-    <span class="orvyn-story__avatar" aria-hidden="true">HL</span>
-    <div>
-      <div class="orvyn-story__name">Hannah Lindner</div>
-      <div class="orvyn-story__role">Support Lead · Halcyon</div>
-    </div>
-  </div>
-</article>
-
-<article class="orvyn-story">
-  <div class="orvyn-story__photo" aria-hidden="true"></div>
-  <p class="orvyn-story__quote">
-    “Weekly ops summaries arrive structured and accurate without pulling three people into status calls.”
-  </p>
-  <div class="orvyn-story__author">
-    <span class="orvyn-story__avatar" aria-hidden="true">JK</span>
-    <div>
-      <div class="orvyn-story__name">Jonas Keller</div>
-      <div class="orvyn-story__role">Founder · arcadia</div>
-    </div>
-  </div>
-</article>
-
-<article class="orvyn-story">
-  <div class="orvyn-story__photo" aria-hidden="true"></div>
-  <p class="orvyn-story__quote">
-    “Clear guardrails let us move fast on routine requests while holding risky actions for human sign-off.”
-  </p>
-  <div class="orvyn-story__author">
-    <span class="orvyn-story__avatar" aria-hidden="true">MB</span>
-    <div>
-      <div class="orvyn-story__name">Miriam Bauer</div>
-      <div class="orvyn-story__role">VP Operations · Fernway</div>
-    </div>
-  </div>
-</article>
-
-<div class="orvyn-hitl__center">
-  <div class="orvyn-hitl__backdrop" aria-hidden="true"></div>
-  <div class="orvyn-approval-float">
-    <div class="orvyn-approval-float__head">
-      <strong>Approval required</strong>
-      <span>Order #4821 · $640.00</span>
-    </div>
-    <p class="orvyn-approval-float__meta">
-      Refund request exceeds $500 auto-limit. Ready for operator review.
-    </p>
-    <div class="orvyn-approval-float__actions">
-      <button type="button" data-approval="approve">Approve</button>
-      <button type="button" data-approval="decline">Decline</button>
-    </div>
-    <div id="orvynApprovalFeedback" class="orvyn-approval-float__status"></div>
-  </div>
-</div>
 
