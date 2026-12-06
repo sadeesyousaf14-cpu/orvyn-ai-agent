@@ -320,3 +320,127 @@
 </body>
 </html>
 
+<div class="orvyn-dock">
+      <div class="orvyn-dock__bar">
+        <span id="agent-status" class="orvyn-status" data-state="normal">Connecting...</span>
+        <button type="button" id="new-chat" class="orvyn-new-chat">New chat</button>
+      </div>
+
+      <div id="chat-messages" class="orvyn-messages" aria-live="polite"></div>
+
+      <form class="orvyn-prompt" id="chat-form">
+        <textarea
+          id="message-input"
+          class="orvyn-prompt__input"
+          rows="1"
+          placeholder="Describe the work you want to hand off..."
+        ></textarea>
+        <button type="submit" id="send-button" class="orvyn-prompt__btn">Run</button>
+      </form>
+
+      <div class="input-footer">
+        <span class="gold">Auto Agent · Demo Mode</span>
+        <span>Enter to send · Shift + Enter for new line</span>
+      </div>
+
+      <div class="orvyn-chips">
+        <button type="button" class="orvyn-chip" data-prompt="Check refunds over $500 and ask me before approving.">Check refunds</button>
+        <button type="button" class="orvyn-chip" data-prompt="Flag delayed orders and notify me before reshipping.">Order updates</button>
+        <button type="button" class="orvyn-chip" data-prompt="Triage urgent support tickets in inbox and draft replies.">Triage inbox</button>
+        <button type="button" class="orvyn-chip" data-prompt="Summarize weekly operations and highlight anomalies.">Weekly report</button>
+      </div>
+    </div>
+
+<section class="orvyn-testimonials" aria-labelledby="orvyn-testimonials-title">
+    <div class="orvyn-testimonials__header">
+      <h2 id="orvyn-testimonials-title" class="orvyn-testimonials__title">
+        Trusted by operators who ship fast.
+      </h2>
+      <p class="orvyn-testimonials__subtitle">
+        Teams cut repetitive triage and billing prep while keeping human sign-off on every critical call.
+      </p>
+    </div>
+
+    <div class="orvyn-testimonials__grid">
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Orvyn pulls order context before I even open a ticket — I only click approve on high-value refunds.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Lukas Weber</strong>
+          <span>Ops Lead · Northwind</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Clear thresholds give us speed without risky auto-replies. Setup took less than five minutes.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Hannah Lindner</strong>
+          <span>Head of Support · Halcyon</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="orvyn-quote">
+        <p class="orvyn-quote__text">
+          “Every action has a clean audit trail. Our team stays in control while routine work runs in the background.”
+        </p>
+        <footer class="orvyn-quote__author">
+          <strong>Jonas Keller</strong>
+          <span>Founder · Oakline</span>
+        </footer>
+      </blockquote>
+    </div>
+  </section>
+  
+  <section class="orvyn-faq" id="faq" aria-labelledby="orvyn-faq-title">
+    <div class="orvyn-faq__header">
+      <span class="orvyn-faq__eyebrow">FAQ</span>
+      <h2 id="orvyn-faq-title" class="orvyn-faq__title">
+        Answers before you hand off workflows.
+      </h2>
+    </div>
+
+    <div class="orvyn-faq__list">
+      <div class="orvyn-faq__item">
+        <button type="button" class="orvyn-faq__question" aria-expanded="false">
+          <span>How does human-in-the-loop approval work?</span>
+          <span class="orvyn-faq__icon" aria-hidden="true">+</span>
+        </button>
+        <div class="orvyn-faq__answer" hidden>
+          <p>
+            Orvyn gathers context and drafts actions automatically, then pauses whenever a rule or threshold
+            (such as a refund above $500) requires your explicit approval.
+          </p>
+        </div>
+      </div>
+
+      <div class="orvyn-faq__item">
+        <button type="button" class="orvyn-faq__question" aria-expanded="false">
+          <span>Can I change approval thresholds later?</span>
+          <span class="orvyn-faq__icon" aria-hidden="true">+</span>
+        </button>
+        <div class="orvyn-faq__answer" hidden>
+          <p>
+            Yes. You can adjust limits by dollar amount, workflow type, or channel without rewriting your agent instructions.
+          </p>
+        </div>
+      </div>
+
+      <div class="orvyn-faq__item">
+        <button type="button" class="orvyn-faq__question" aria-expanded="false">
+          <span>Does Orvyn connect to our existing tools and APIs?</span>
+          <span class="orvyn-faq__icon" aria-hidden="true">+</span>
+        </button>
+        <div class="orvyn-faq__answer" hidden>
+          <p>
+            Yes. Agents work across support inboxes, order/billing systems, CRM records, and custom JSON webhooks with scoped permissions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  
