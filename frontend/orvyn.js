@@ -795,3 +795,41 @@ async function checkAgentStatus() {
   }
 }
 
+function appendMessage(role, text) {
+  const box = document.getElementById("chat-messages");
+  if (!box) return;
+
+  const item = document.createElement("div");
+  item.className = `orvyn-msg orvyn-msg--${role}`;
+
+  const content = document.createElement("div");
+  content.className = "orvyn-msg__text";
+  content.textContent = text;
+  item.appendChild(content);
+
+  if (role === "agent" && !item.classList.contains("orvyn-msg--thinking")) {
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "orvyn-copy-btn";
+    copyBtn.textContent = "Copy";
+    copyBtn.setAttribute("aria-label", "Copy response");
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+        }, 1400);
+      } catch {
+        copyBtn.textContent = "Failed";
+      }
+    });
+
+    item.appendChild(copyBtn);
+  }
+
+  box.appendChild(item);
+  box.scrollTop = box.scrollHeight;
+}
+
