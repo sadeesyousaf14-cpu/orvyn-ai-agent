@@ -599,4 +599,68 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+function createThinkingBubble() {
+  const box = document.getElementById("chat-messages");
+  if (!box) return null;
+  const el = document.createElement("div");
+  el.className = "orvyn-msg orvyn-msg--agent orvyn-msg--thinking";
+  el.textContent = "Orvyn is thinking...";
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  return el;
+}
+
+async function sendPrompt(promptText) {
+  const input = document.getElementById("message-input");
+  const modelEl = document.getElementById("model-select");
+  const text = (promptText ?? input?.value ?? "").trim();
+  if (!text) return;
+
+  const selectedModel = modelEl?.value || "auto";
+  if (input) input.value = "";
+  appendMessage("user", text);
+
+  const thinkingEl = createThinkingBubble();
+
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, model: selectedModel })
+    });
+    const data = await res.json();
+    thinkingEl?.remove();
+    const reply = data.response || data.reply || data.message || JSON.stringify(data);
+    appendMessage("agent", `[${selectedModel.toUpperCase()}] ${reply}`);
+  } catch {
+    thinkingEl?.remove();
+    appendMessage("agent", "Kein Kontakt zu http://127.0.0.1:8000/chat – bitte Backend prüfen.");
+  }
+}
+
+async function checkAgentStatus() {
+  const statusEl = document.getElementById("agent-status");
+  if (!statusEl) return;
+
+  try {
+    const [healthRes, modelRes] = await Promise.all([
+      fetch(`${API_BASE}/health`),
+      fetch(`${API_BASE}/model-status`)
+    ]);
+
+    if (!healthRes.ok) throw new Error("Health check failed");
+
+    let badge = "Online · Port 8000";
+    if (modelRes.ok) {
+      const info = await modelRes.json();
+      badge = `Online · ${info.provider} (${info.mode})`;
+    }
+
+    statusEl.textContent = badge;
+    statusEl.classList.add("is-online");
+  } catch {
+    statusEl.textContent = "Offline · Start uvicorn :8000";
+    statusEl.classList.remove("is-online");
+  }
+}
 

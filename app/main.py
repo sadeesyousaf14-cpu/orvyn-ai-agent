@@ -128,4 +128,20 @@ class ChatRequest(BaseModel):
         description="Selected model mode from frontend."
     )
 
-    
+@app.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest):
+    logger.info("Received chat request (model=%s)", request.model)
+    try:
+        agent = Agent()
+        state = agent.run(request.message)
+        logger.info("Agent completed successfully")
+        return ChatResponse(response=state.result)
+    except Exception as e:
+        logger.exception("Agent request failed")
+        return ChatResponse(
+            response="An error occurred while processing your request.",
+            error=str(e)
+        )
+
+
+
