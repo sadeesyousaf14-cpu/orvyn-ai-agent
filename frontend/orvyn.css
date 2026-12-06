@@ -2663,3 +2663,57 @@ textarea:focus-visible {
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id],
+footer[id],
+header[id] {
+  scroll-margin-top: 32px;
+}
+
+.orvyn-story__media--tone {
+  display: flex;
+  align-items: flex-end;
+  padding: 14px;
+  min-height: 120px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #16181d 0%, #2a2e39 100%);
+  border: 1px solid rgba(20, 21, 25, 0.08);
+}
+
+.orvyn-story__tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.orvyn-hitl__backdrop {
+  min-height: 220px;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: flex-start;
+  background: linear-gradient(145deg, #141519 0%, #242731 100%);
+  border: 1px solid rgba(20, 21, 25, 0.12);
+}
+
+.orvyn-hitl__backdrop-label {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+

@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Orvyn — Agents do the work. You make the calls.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="orvyn.css" />
 </head>
 <body>
@@ -32,11 +35,22 @@
           <li><a href="#customers">Customers</a></li>
         </ul>
 
+        <button type="button" class="orvyn-nav__toggle" id="orvynNavToggle" aria-expanded="false" aria-controls="orvynMobileMenu" aria-label="Toggle navigation">☰</button>
+
         <div class="orvyn-nav__actions">
           <a href="#login" class="orvyn-nav__login">Log in</a>
           <a href="#get-started" class="orvyn-nav__cta">Get started</a>
         </div>
       </nav>
+
+      <div class="orvyn-mobile-menu" id="orvynMobileMenu" hidden>
+        <a href="#product">Product</a>
+        <a href="#agents">Agents</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#customers">Customers</a>
+        <a href="#faq">FAQ</a>
+      </div>
 
       <div class="orvyn-hero__inner">
         <div class="orvyn-badge">
@@ -118,12 +132,21 @@
     </div>
 
     <div class="orvyn-steps__grid">
-      <div class="orvyn-steps__media">
-        <img
-          src="assets/workflow-step.jpg"
-          alt="Orvyn workflow view"
-          class="orvyn-steps__img"
-        />
+      <div class="orvyn-steps__media orvyn-step-preview" id="orvynStepPreview">
+        <div class="orvyn-preview-card">
+          <div class="orvyn-preview-card__top">
+            <span class="orvyn-pill-badge" id="stepPreviewBadge">Step 01 · Rule Setup</span>
+            <span class="orvyn-preview-card__dot">Live</span>
+          </div>
+          <h3 class="orvyn-preview-card__title" id="stepPreviewTitle">
+            “Auto-approve refunds under $100, pause &amp; notify me above $500.”
+          </h3>
+          <div class="orvyn-preview-card__rows" id="stepPreviewRows">
+            <div class="orvyn-preview-row"><span>Trigger</span><strong>Refund request created</strong></div>
+            <div class="orvyn-preview-row"><span>Threshold</span><strong>&gt; $500.00 requires sign-off</strong></div>
+            <div class="orvyn-preview-row"><span>Channel</span><strong>Mobile + Web Inbox</strong></div>
+          </div>
+        </div>
       </div>
 
       <ol class="orvyn-steps__list">
@@ -356,6 +379,10 @@
         <span class="orvyn-hub-node">Docs</span>
       </div>
     </div>
+
+    <div class="orvyn-hub-scope-bar" id="orvynHubScopeBar" role="status" aria-live="polite">
+      Select or hover a connected app (<strong>Inbox</strong>, <strong>Orders</strong>, <strong>Billing</strong>, <strong>CRM</strong>, <strong>Webhooks</strong>, <strong>Docs</strong>) to inspect scoped permissions.
+    </div>
   </section>
 
   <section class="orvyn-hitl" aria-labelledby="orvyn-hitl-title">
@@ -574,40 +601,11 @@
 </body>
 </html>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
-
-
-<div class="orvyn-steps__media orvyn-step-preview" id="orvynStepPreview">
-  <div class="orvyn-preview-card">
-    <div class="orvyn-preview-card__top">
-      <span class="orvyn-pill-badge" id="stepPreviewBadge">Step 01 · Rule Setup</span>
-      <span class="orvyn-preview-card__dot">Live</span>
-    </div>
-    <h3 class="orvyn-preview-card__title" id="stepPreviewTitle">
-      “Auto-approve refunds under $100, pause &amp; notify me above $500.”
-    </h3>
-    <div class="orvyn-preview-card__rows" id="stepPreviewRows">
-      <div class="orvyn-preview-row"><span>Trigger</span><strong>Refund request created</strong></div>
-      <div class="orvyn-preview-row"><span>Threshold</span><strong>&gt; $500.00 requires sign-off</strong></div>
-      <div class="orvyn-preview-row"><span>Channel</span><strong>Mobile + Web Inbox</strong></div>
-    </div>
-  </div>
+<div class="orvyn-story__media orvyn-story__media--tone" aria-hidden="true">
+  <span class="orvyn-story__tag">Live Workflow</span>
 </div>
 
-<div class="orvyn-hub-scope-bar" id="orvynHubScopeBar" role="status" aria-live="polite">
-  Select or hover a connected app (<strong>Inbox</strong>, <strong>Orders</strong>, <strong>Billing</strong>, <strong>CRM</strong>, <strong>Webhooks</strong>, <strong>Docs</strong>) to inspect scoped permissions.
-</div>
-
-<button type="button" class="orvyn-nav__toggle" id="orvynNavToggle" aria-expanded="false" aria-controls="orvynMobileMenu" aria-label="Toggle navigation">☰</button>
-
-<div class="orvyn-mobile-menu" id="orvynMobileMenu" hidden>
-  <a href="#product">Product</a>
-  <a href="#agents">Agents</a>
-  <a href="#integrations">Integrations</a>
-  <a href="#pricing">Pricing</a>
-  <a href="#customers">Customers</a>
-  <a href="#faq">FAQ</a>
+<div class="orvyn-hitl__backdrop" aria-hidden="true">
+  <span class="orvyn-hitl__backdrop-label">Guardrail Policy · Threshold $500</span>
 </div>
 

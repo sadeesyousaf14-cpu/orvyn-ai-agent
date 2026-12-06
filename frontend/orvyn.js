@@ -486,3 +486,25 @@ if (chatMessages && "MutationObserver" in window) {
   msgObserver.observe(chatMessages, { childList: true });
 }
 
+document.querySelectorAll("[data-approval]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const feedback = document.getElementById("orvynApprovalFeedback");
+    if (!feedback) return;
+    const isApprove = btn.getAttribute("data-approval") === "approve";
+    feedback.textContent = isApprove
+      ? "Approved: Refund of $640.00 for Order #4821 queued and audit entry recorded."
+      : "Declined: Refund of $640.00 for Order #4821 held; no payout executed.";
+  });
+});
+
+document.querySelectorAll(".orvyn-faq__question").forEach((questionBtn) => {
+  questionBtn.addEventListener("click", () => {
+    const expanded = questionBtn.getAttribute("aria-expanded") === "true";
+    const answer = questionBtn.nextElementSibling;
+    const icon = questionBtn.querySelector(".orvyn-faq__icon");
+    questionBtn.setAttribute("aria-expanded", String(!expanded));
+    if (answer) answer.hidden = expanded;
+    if (icon) icon.textContent = expanded ? "+" : "−";
+  });
+});
+
