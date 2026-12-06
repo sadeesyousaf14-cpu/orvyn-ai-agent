@@ -1582,4 +1582,41 @@ a:focus-visible {
   }
 }
 
+.orvyn-copy-btn {
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 21, 25, 0.14);
+  background: #ffffff;
+  color: #141519;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.orvyn-copy-btn:hover {
+  background: #e5e7eb;
+}
+
+.orvyn-approval-float__actions button.is-chosen {
+  background: #141519;
+  color: #ffffff;
+  border-color: #141519;
+}
+
+.orvyn-approval-float__feedback.is-approved {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.orvyn-approval-float__feedback.is-declined {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .orvyn-msg {
+    max-width: 94%;
+  }
+}
 
