@@ -1,4 +1,3 @@
-
 /* ORVYN AI - FRONTEND CONTROLLER */
 /* Phase 1 - Step 10 */
 
@@ -14,40 +13,35 @@ const modeText = document.querySelector(".input-footer .gold");
 
 let isProcessing = false;
 
-// Update agent status
 function updateStatus(text, state = "normal") {
+  if (!statusText) return;
   statusText.textContent = text;
   statusText.dataset.state = state;
 }
 
-// Update current mode
 function updateMode(text) {
+  if (!modeText) return;
   modeText.textContent = `Auto Agent · ${text}`;
 }
 
-// Scroll to the newest message
 function scrollToNewest() {
+  if (!chatMessages) return;
   requestAnimationFrame(() => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   });
 }
 
-// Automatically resize the input field
 function resizeInput() {
+  if (!messageInput) return;
   messageInput.style.height = "auto";
-
-  const newHeight = Math.min(
-    messageInput.scrollHeight,
-    150
-  );
-
+  const newHeight = Math.min(messageInput.scrollHeight, 150);
   messageInput.style.height = `${newHeight}px`;
 }
 
-// Add a message to the workspace
 function addMessage(text, sender, isError = false) {
-  const message = document.createElement("div");
+  if (!chatMessages) return null;
 
+  const message = document.createElement("div");
   message.classList.add("message", sender);
 
   if (isError) {
@@ -56,35 +50,28 @@ function addMessage(text, sender, isError = false) {
   }
 
   message.textContent = text;
-
   chatMessages.appendChild(message);
-
   document.body.classList.add("chat-active");
-
   scrollToNewest();
 
   return message;
 }
 
-// Manage processing state
 function setProcessing(processing) {
   isProcessing = processing;
 
-  sendButton.disabled = processing;
-  newChatButton.disabled = processing;
-  messageInput.disabled = processing;
+  if (sendButton) sendButton.disabled = processing;
+  if (newChatButton) newChatButton.disabled = processing;
+  if (messageInput) messageInput.disabled = processing;
 
-  chatMessages.setAttribute(
-    "aria-busy",
-    String(processing)
-  );
+  if (chatMessages) {
+    chatMessages.setAttribute("aria-busy", String(processing));
+  }
 }
 
-// Check backend connection
 async function checkHealth() {
   try {
     const response = await fetch(`${API_URL}/health`);
-
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -92,23 +79,19 @@ async function checkHealth() {
     if (!isProcessing) {
       updateStatus("API connected · Demo mode", "success");
     }
-
   } catch (error) {
     console.error("Health check failed:", error);
-
     if (!isProcessing) {
       updateStatus("API offline", "error");
     }
   }
 }
 
-// Send message to ORVYN
 async function sendMessage() {
-  const message = messageInput.value.trim();
+  if (!messageInput || isProcessing) return;
 
-  if (!message || isProcessing) {
-    return;
-  }
+  const message = messageInput.value.trim();
+  if (!message) return;
 
   addMessage(message, "user");
 
@@ -116,24 +99,19 @@ async function sendMessage() {
   resizeInput();
 
   setProcessing(true);
-
   updateStatus("Agent processing...", "processing");
   updateMode("Processing...");
 
-  const loadingMessage = addMessage(
-    "ORVYN is processing",
-    "assistant"
-  );
-
-  loadingMessage.classList.add("loading-message");
+  const loadingMessage = addMessage("ORVYN is processing", "assistant");
+  loadingMessage?.classList.add("loading-message");
 
   try {
     const response = await fetch(`${API_URL}/chat`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message }),
     });
 
     if (!response.ok) {
@@ -141,8 +119,7 @@ async function sendMessage() {
     }
 
     const data = await response.json();
-
-    loadingMessage.remove();
+    loadingMessage?.remove();
 
     if (data.error) {
       addMessage(
@@ -150,80 +127,62 @@ async function sendMessage() {
         "assistant",
         true
       );
-
       updateStatus("Agent error", "error");
     } else {
-      addMessage(
-        data.response || "No response received.",
-        "assistant"
-      );
-
+      addMessage(data.response || "No response received.", "assistant");
       updateStatus("Task completed · Demo mode", "success");
     }
-
   } catch (error) {
     console.error("Chat request failed:", error);
-
-    loadingMessage.remove();
-
+    loadingMessage?.remove();
     addMessage(
       "Request failed. Check your backend connection.",
       "assistant",
       true
     );
-
     updateStatus("Connection error", "error");
-
   } finally {
     setProcessing(false);
-
     updateMode("Demo Mode");
-
     messageInput.focus();
     scrollToNewest();
   }
 }
 
-// Submit the chat form
-chatForm.addEventListener("submit", (event) => {
+chatForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage();
 });
 
-// Automatically resize while typing
-messageInput.addEventListener("input", resizeInput);
+messageInput?.addEventListener("input", resizeInput);
 
-// Enter sends, Shift + Enter adds a line
-messageInput.addEventListener("keydown", (event) => {
+messageInput?.addEventListener("keydown", (event) => {
   if (
     event.key === "Enter" &&
     !event.shiftKey &&
     !event.isComposing
   ) {
     event.preventDefault();
-    chatForm.requestSubmit();
+    chatForm?.requestSubmit();
   }
 });
 
-// Reset visible conversation
-newChatButton.addEventListener("click", () => {
-  if (isProcessing) {
-    return;
-  }
+newChatButton?.addEventListener("click", () => {
+  if (isProcessing) return;
 
-  chatMessages.replaceChildren();
-
+  chatMessages?.replaceChildren();
   document.body.classList.remove("chat-active");
 
-  messageInput.value = "";
-  resizeInput();
+  if (messageInput) {
+    messageInput.value = "";
+    resizeInput();
+    messageInput.focus();
+  }
 
   updateStatus("Ready · Demo mode", "success");
   updateMode("Demo Mode");
-
-  messageInput.focus();
 });
 
-// Initialize
 resizeInput();
 checkHealth();
+
