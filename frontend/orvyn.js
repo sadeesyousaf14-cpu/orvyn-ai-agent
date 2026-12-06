@@ -461,3 +461,28 @@ if (typeof sendMessage === "function") {
   };
 }
 
+const navToggle = document.getElementById("orvynNavToggle");
+const mobileMenu = document.getElementById("orvynMobileMenu");
+
+if (navToggle && mobileMenu) {
+  navToggle.addEventListener("click", () => {
+    const isOpen = navToggle.getAttribute("aria-expanded") === "true";
+    navToggle.setAttribute("aria-expanded", String(!isOpen));
+    mobileMenu.hidden = isOpen;
+  });
+
+  mobileMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navToggle.setAttribute("aria-expanded", "false");
+      mobileMenu.hidden = true;
+    });
+  });
+}
+
+if (chatMessages && "MutationObserver" in window) {
+  const msgObserver = new MutationObserver(() => {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  });
+  msgObserver.observe(chatMessages, { childList: true });
+}
+

@@ -2607,3 +2607,59 @@ textarea:focus-visible {
   font-style: italic;
 }
 
+.orvyn-nav__toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 21, 25, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.orvyn-mobile-menu {
+  margin-bottom: 18px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orvyn-mobile-menu[hidden] {
+  display: none;
+}
+
+.orvyn-mobile-menu a {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.orvyn-mobile-menu a:hover {
+  background: var(--bg-soft);
+}
+
+.orvyn-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.orvyn-messages::-webkit-scrollbar-thumb {
+  background: rgba(20, 21, 25, 0.16);
+  border-radius: 999px;
+}
+
+@media (max-width: 860px) {
+  .orvyn-nav__toggle {
+    display: inline-flex;
+  }
+}
+
