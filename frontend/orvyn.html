@@ -1,1 +1,90 @@
-﻿
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orvyn — Agents do the work. You make the calls.</title>
+  <link rel="stylesheet" href="orvyn.css" />
+</head>
+<body>
+  <header class="orvyn-hero" id="top">
+    <nav class="orvyn-nav" aria-label="Hauptnavigation">
+      <a href="#top" class="orvyn-brand">
+        <span class="orvyn-brand__mark" aria-hidden="true">✦</span>
+        <span>Orvyn</span>
+      </a>
+
+      <ul class="orvyn-nav__links">
+        <li><a href="#product">Product</a></li>
+        <li><a href="#agents">Agents</a></li>
+        <li><a href="#integrations">Integrations</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#customers">Customers</a></li>
+      </ul>
+
+      <div class="orvyn-nav__actions">
+        <a href="#login" class="orvyn-nav__login">Log in</a>
+        <a href="#get-started" class="orvyn-nav__cta">Get started</a>
+      </div>
+    </nav>
+
+    <div class="orvyn-hero__inner">
+      <div class="orvyn-badge">
+        <span class="orvyn-badge__tag">New</span>
+        <span>Approve agent actions from your phone</span>
+      </div>
+
+      <h1 class="orvyn-hero__title">
+        Agents do the work.<br />
+        You make the calls.
+      </h1>
+
+      <p class="orvyn-hero__subtitle">
+        Orvyn handles the repetitive work across your apps — refunds, orders, inbox
+        — and checks with you before anything that matters.
+      </p>
+
+      <div class="orvyn-hero__portrait-wrap">
+        <img
+          src="assets/hero-woman.jpg"
+          alt="Orvyn Agenten-Workflow"
+          class="orvyn-hero__portrait"
+        />
+      </div>
+    </div>
+
+    <div class="orvyn-dock">
+      <form class="orvyn-prompt" id="orvynPromptForm">
+        <input
+          type="text"
+          id="orvynPromptInput"
+          class="orvyn-prompt__input"
+          placeholder="Describe the work you want to hand off..."
+          autocomplete="off"
+        />
+        <button type="submit" class="orvyn-prompt__btn">Run</button>
+      </form>
+
+      <div class="orvyn-chips">
+        <button type="button" class="orvyn-chip" data-prompt="Check refunds over $500 and ask me before approving.">Check refunds</button>
+        <button type="button" class="orvyn-chip" data-prompt="Flag delayed orders and notify me before reshipping.">Order updates</button>
+        <button type="button" class="orvyn-chip" data-prompt="Triage urgent support tickets in inbox and draft replies.">Triage inbox</button>
+        <button type="button" class="orvyn-chip" data-prompt="Summarize weekly operations and highlight anomalies.">Weekly report</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="orvyn-logos" aria-label="Vertraute Teams">
+    <div class="orvyn-logos__track">
+      <span>Northwind</span>
+      <span>Halcyon</span>
+      <span>arcadia</span>
+      <span>Fernway</span>
+      <span>OAKLINE</span>
+    </div>
+  </section>
+
+  <script src="orvyn.js"></script>
+</body>
+</html>
+
