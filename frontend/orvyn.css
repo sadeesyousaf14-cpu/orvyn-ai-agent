@@ -800,3 +800,254 @@ body {
   }
 }
 
+.orvyn-dock__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  font-size: 0.78rem;
+}
+
+.orvyn-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #363c46;
+  font-weight: 500;
+}
+
+.orvyn-status[data-state="success"] {
+  color: #135e29;
+}
+
+.orvyn-status[data-state="error"] {
+  color: #9e1c1c;
+}
+
+.orvyn-new-chat {
+  border: 1px solid rgba(17, 19, 24, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.orvyn-messages {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(17, 19, 24, 0.12);
+  text-align: left;
+}
+
+body.chat-active .orvyn-messages {
+  display: flex;
+}
+
+.message {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: #141519;
+  color: #ffffff;
+  max-width: 82%;
+}
+
+.message.assistant {
+  align-self: flex-start;
+  background: #f3f5f8;
+  color: #111318;
+  max-width: 88%;
+}
+
+.message.error-message {
+  background: #feecec;
+  color: #8f1d1d;
+}
+
+.orvyn-prompt__input {
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 0 6px;
+  font-size: 0.74rem;
+  color: rgba(17, 19, 24, 0.65);
+}
+
+.input-footer .gold {
+  font-weight: 600;
+  color: #141519;
+}
+
+.orvyn-testimonials {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid #eceef2;
+}
+
+.orvyn-testimonials__header {
+  max-width: 600px;
+  margin-bottom: 36px;
+}
+
+.orvyn-testimonials__title {
+  margin: 0 0 10px;
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+.orvyn-testimonials__subtitle {
+  margin: 0;
+  color: #5a606a;
+  font-size: 0.96rem;
+}
+
+.orvyn-testimonials__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.orvyn-quote {
+  margin: 0;
+  padding: 24px;
+  border: 1px solid #e6e9ef;
+  border-radius: 16px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.orvyn-quote__text {
+  margin: 0;
+  color: #262b34;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.orvyn-quote__author {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.orvyn-quote__author strong {
+  color: #141519;
+  font-weight: 600;
+}
+
+.orvyn-faq {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid #eceef2;
+}
+
+.orvyn-faq__header {
+  margin-bottom: 28px;
+}
+
+.orvyn-faq__eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #69707c;
+  margin-bottom: 8px;
+}
+
+.orvyn-faq__title {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.orvyn-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.orvyn-faq__item {
+  border: 1px solid #e6e9ef;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.orvyn-faq__question {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: none;
+  background: transparent;
+  color: #141519;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.orvyn-faq__icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #5a606a;
+  transition: transform 0.2s ease;
+}
+
+.orvyn-faq__question[aria-expanded="true"] .orvyn-faq__icon {
+  transform: rotate(45deg);
+}
+
+.orvyn-faq__answer {
+  padding: 0 20px 18px;
+  color: #5a606a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.orvyn-faq__answer p {
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .orvyn-testimonials__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
