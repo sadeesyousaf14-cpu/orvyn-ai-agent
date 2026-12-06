@@ -3037,4 +3037,73 @@ section.orvyn-section {
   line-height: 1.55;
 }
 
+.orvyn-dock__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.orvyn-dock__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orvyn-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 21, 25, 0.12);
+  background: #ffffff;
+  color: #141519;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.orvyn-icon-btn:hover {
+  background: #f3f5f8;
+  transform: translateY(-1px);
+}
+
+.orvyn-icon-btn.is-active {
+  background: #141519;
+  color: #ffffff;
+  border-color: #141519;
+}
+
+.orvyn-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: #141519;
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orvyn-story,
+.orvyn-bento__card,
+.orvyn-price-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.orvyn-story:hover,
+.orvyn-bento__card:hover,
+.orvyn-price-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.orvyn-dark-cta__box {
+  background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22), transparent 58%), #111318;
+}
+
 

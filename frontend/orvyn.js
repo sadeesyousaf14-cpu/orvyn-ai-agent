@@ -711,3 +711,16 @@ function initFaqAccordion() {
   });
 }
 
+function initDockToolButtons() {
+  document.querySelectorAll("[data-dock-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const active = btn.classList.toggle("is-active");
+      const toolName = btn.getAttribute("data-dock-tool") || btn.textContent.trim();
+      appendMessage(
+        "agent",
+        `[Tool · ${toolName}] ${active ? "enabled for next prompt." : "disabled."}`
+      );
+    });
+  });
+}
+
