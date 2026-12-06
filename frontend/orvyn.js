@@ -724,3 +724,29 @@ function initDockToolButtons() {
   });
 }
 
+function initActiveNavObserver() {
+  const links = Array.from(document.querySelectorAll('.orvyn-nav__link[href^="#"]'));
+  if (!links.length) return;
+
+  const sections = links
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = `#${entry.target.id}`;
+        links.forEach((link) => {
+          link.classList.toggle("is-active", link.getAttribute("href") === id);
+        });
+      });
+    },
+    { rootMargin: "-25% 0px -60% 0px", threshold: 0.05 }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
+

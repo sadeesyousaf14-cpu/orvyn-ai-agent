@@ -3106,4 +3106,38 @@ section.orvyn-section {
   background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22), transparent 58%), #111318;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+.orvyn-nav__link.is-active {
+  color: #141519;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.orvyn-footer {
+  padding: 56px 24px 36px;
+  border-top: 1px solid rgba(20, 21, 25, 0.08);
+  background: #ffffff;
+}
+
+.orvyn-footer__bottom {
+  max-width: 1120px;
+  margin: 32px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(20, 21, 25, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: rgba(20, 21, 25, 0.65);
+}
+
 
