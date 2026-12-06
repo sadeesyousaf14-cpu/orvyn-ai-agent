@@ -508,3 +508,95 @@ document.querySelectorAll(".orvyn-faq__question").forEach((questionBtn) => {
   });
 });
 
+const API_BASE = "http://127.0.0.1:8000";
+
+async function checkAgentStatus() {
+  const statusEl = document.getElementById("agent-status");
+  if (!statusEl) return;
+  try {
+    const res = await fetch(`${API_BASE}/`, { method: "GET" });
+    if (!res.ok) throw new Error("Server error");
+    statusEl.textContent = "Online · Port 8000";
+    statusEl.classList.add("is-online");
+  } catch {
+    statusEl.textContent = "Offline · Start uvicorn :8000";
+    statusEl.classList.remove("is-online");
+  }
+}
+
+function appendMessage(role, text) {
+  const box = document.getElementById("chat-messages");
+  if (!box) return;
+  const item = document.createElement("div");
+  item.className = `orvyn-msg orvyn-msg--${role}`;
+  item.textContent = text;
+  box.appendChild(item);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendPrompt(promptText) {
+  const input = document.getElementById("message-input");
+  const text = (promptText ?? input?.value ?? "").trim();
+  if (!text) return;
+
+  if (input) input.value = "";
+  appendMessage("user", text);
+
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    appendMessage("agent", data.response || data.reply || data.message || JSON.stringify(data));
+  } catch (err) {
+    appendMessage("agent", "Verbindung zu http://127.0.0.1:8000/chat fehlgeschlagen – läuft uvicorn?");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkAgentStatus();
+
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("message-input");
+  const newChatBtn = document.getElementById("new-chat-btn");
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendPrompt();
+  });
+
+  input?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendPrompt();
+    }
+  });
+
+  document.querySelectorAll(".orvyn-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const prompt = chip.getAttribute("data-prompt") || chip.textContent.trim();
+      sendPrompt(prompt);
+    });
+  });
+
+  newChatBtn?.addEventListener("click", () => {
+    const box = document.getElementById("chat-messages");
+    if (box) box.innerHTML = "";
+  });
+
+  document.querySelectorAll("[data-approval]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const approved = btn.getAttribute("data-approval") === "approve";
+      const logLine = approved
+        ? "Approved: Refund of $640.00 for Order #4821 executed & logged."
+        : "Declined: Refund of $640.00 for Order #4821 blocked & logged.";
+      const feedback = document.getElementById("orvynApprovalFeedback");
+      if (feedback) feedback.textContent = logLine;
+      appendMessage("agent", `[HITL] ${logLine}`);
+    });
+  });
+});
+
+
