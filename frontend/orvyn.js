@@ -429,3 +429,35 @@ if (trackedSections.length && "IntersectionObserver" in window) {
 
   trackedSections.forEach((sec) => observer.observe(sec));
 }
+
+// Escape clears active input focus cleanly
+if (messageInput) {
+  messageInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      messageInput.blur();
+    }
+  });
+}
+
+// Wrap sendMessage if present to show a temporary working bubble
+if (typeof sendMessage === "function") {
+  const baseSendMessage = sendMessage;
+  sendMessage = async function (text) {
+    const trimmed = (text || "").trim();
+    if (!trimmed || !chatMessages) return baseSendMessage(text);
+
+    document.body.classList.add("chat-active");
+    const typingEl = document.createElement("div");
+    typingEl.className = "message assistant typing";
+    typingEl.textContent = "Agent is working...";
+    chatMessages.appendChild(typingEl);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+      await baseSendMessage(text);
+    } finally {
+      typingEl.remove();
+    }
+  };
+}
+

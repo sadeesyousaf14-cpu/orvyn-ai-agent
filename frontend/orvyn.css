@@ -2595,3 +2595,15 @@ footer[id] {
   }
 }
 
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #141519;
+  outline-offset: 2px;
+}
+
+.message.typing {
+  opacity: 0.72;
+  font-style: italic;
+}
+
