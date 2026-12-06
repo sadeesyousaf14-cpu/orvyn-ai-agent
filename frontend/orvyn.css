@@ -3150,4 +3150,54 @@ section[id] {
   font-weight: 600;
 }
 
+body {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #141519;
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #141519;
+}
+
+.orvyn-bento__stat {
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.orvyn-muted,
+.orvyn-story__role,
+.orvyn-faq__answer {
+  color: rgba(20, 21, 25, 0.68);
+}
+
+.orvyn-bento__card,
+.orvyn-price-card,
+.orvyn-approval-float {
+  padding: 22px;
+  border-radius: 18px;
+}
+
+.orvyn-story {
+  padding: 18px;
+  border-radius: 18px;
+  gap: 16px;
+}
+
+.orvyn-section-head {
+  max-width: 640px;
+  margin-bottom: 32px;
+}
+
+.orvyn-section-head h2 {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  margin-bottom: 10px;
+}
+
 
