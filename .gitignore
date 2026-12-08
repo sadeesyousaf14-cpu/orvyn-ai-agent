@@ -1,4 +1,12 @@
-.env
+﻿__pycache__/
+*.py[cod]
+*$py.class
 .venv/
-__pycache__/
-*.pyc
+venv/
+env/
+.env
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.log
+.pytest_cache/
