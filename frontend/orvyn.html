@@ -1,491 +1,612 @@
-﻿/* ORVYN AI - FRONTEND CONTROLLER */
-const API_BASE = "http://127.0.0.1:8000";
-
-let isSending = false;
-
-function setAgentStatus(text, state = "offline") {
-  const statusEl = document.getElementById("agent-status");
-  if (!statusEl) return;
-
-  statusEl.textContent = text;
-  statusEl.dataset.state = state;
-  statusEl.classList.toggle("is-online", state === "online");
-  statusEl.classList.toggle("is-offline", state === "offline");
-}
-
-async function fetchWithTimeout(url, timeoutMs = 2500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function checkAgentStatus() {
-  setAgentStatus("Checking :8000...", "checking");
-
-  try {
-    const healthRes = await fetchWithTimeout(`${API_BASE}/health`);
-    if (!healthRes.ok) {
-      throw new Error(`HTTP ${healthRes.status}`);
-    }
-
-    let label = "Port 8000";
-    try {
-      const modelRes = await fetchWithTimeout(`${API_BASE}/model-status`);
-      if (modelRes.ok) {
-        const info = await modelRes.json();
-        if (info?.provider) {
-          label = info.mode ? `${info.provider} · ${info.mode}` : info.provider;
-        }
-      }
-    } catch {
-      // /model-status ist optional, /health steht bereits
-    }
-
-    setAgentStatus(`Online · ${label}`, "online");
-  } catch {
-    setAgentStatus("Offline · Start uvicorn :8000", "offline");
-  }
-}
-
-function resizeInput() {
-  const input = document.getElementById("message-input");
-  if (!input) return;
-  input.style.height = "auto";
-  input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
-}
-
-function appendMessage(role, text, options = {}) {
-  const box = document.getElementById("chat-messages");
-  if (!box) return null;
-
-  document.body.classList.add("chat-active");
-
-  const item = document.createElement("div");
-  item.className = `orvyn-msg orvyn-msg--${role}`;
-  if (options.thinking) item.classList.add("orvyn-msg--thinking");
-  if (options.isError) item.classList.add("error-message");
-
-  const body = document.createElement("div");
-  body.className = "orvyn-msg__text";
-  body.textContent = text;
-  item.appendChild(body);
-
-  if (role === "agent" && !options.thinking) {
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.className = "orvyn-copy-btn";
-    copyBtn.textContent = "Copy";
-    copyBtn.setAttribute("aria-label", "Copy response");
-
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        copyBtn.textContent = "Copied";
-        setTimeout(() => {
-          copyBtn.textContent = "Copy";
-        }, 1400);
-      } catch {
-        copyBtn.textContent = "Failed";
-      }
-    });
-
-    item.appendChild(copyBtn);
-  }
-
-  box.appendChild(item);
-  box.scrollTop = box.scrollHeight;
-  return item;
-}
-
-function getOfflineDemoReply(prompt, model) {
-  const clean = prompt.toLowerCase();
-  if (clean.includes("refund")) {
-    return `[${model.toUpperCase()} · Demo] Scanned 14 recent refunds: 13 under $500 cleared automatically; Order #4821 ($640.00) held for your approval.`;
-  }
-  if (clean.includes("order")) {
-    return `[${model.toUpperCase()} · Demo] Found 2 delayed shipments; draft customer updates prepared without reshipping until you confirm.`;
-  }
-  if (clean.includes("inbox") || clean.includes("ticket")) {
-    return `[${model.toUpperCase()} · Demo] Triaged 9 support threads: 2 urgent billing escalations prioritized with draft replies ready.`;
-  }
-  if (clean.includes("weekly") || clean.includes("report")) {
-    return `[${model.toUpperCase()} · Demo] Weekly ops summary ready: 98.2% guardrail accuracy, 38h operator time saved, 1 exception pending review.`;
-  }
-  return `[${model.toUpperCase()} · Demo] Prepared guarded execution plan for "${prompt}". Connect FastAPI on :8000 for live backend routing.`;
-}
-
-async function sendPrompt(promptText) {
-  if (isSending) return;
-
-  const input = document.getElementById("message-input");
-  const modelEl = document.getElementById("model-select");
-  const sendBtn = document.getElementById("send-button");
-
-  const text = (promptText ?? input?.value ?? "").trim();
-  if (!text) return;
-
-  const selectedModel = modelEl?.value || "auto";
-  if (input && promptText === undefined) {
-    input.value = "";
-    resizeInput();
-  }
-
-  appendMessage("user", text);
-  const thinkingEl = appendMessage("agent", "Orvyn is thinking...", { thinking: true });
-
-  isSending = true;
-  if (sendBtn) sendBtn.disabled = true;
-
-  try {
-    const res = await fetch(`${API_BASE}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, model: selectedModel }),
-    });
-    const data = await res.json();
-    thinkingEl?.remove();
-
-    if (!res.ok || data.error) {
-      appendMessage("agent", data.error || data.response || "Request failed.", { isError: true });
-    } else {
-      const reply = data.response || data.reply || data.message || JSON.stringify(data);
-      appendMessage("agent", `[${selectedModel.toUpperCase()}] ${reply}`);
-    }
-  } catch {
-    thinkingEl?.remove();
-    appendMessage("agent", getOfflineDemoReply(text, selectedModel));
-  } finally {
-    isSending = false;
-    if (sendBtn) sendBtn.disabled = false;
-    input?.focus();
-  }
-}
-
-function initChatAndDock() {
-  const form = document.getElementById("chat-form");
-  const input = document.getElementById("message-input");
-  const newChatBtn = document.getElementById("new-chat") || document.getElementById("new-chat-btn");
-
-  form?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    sendPrompt();
-  });
-
-  input?.addEventListener("input", resizeInput);
-
-  input?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      sendPrompt();
-    } else if (e.key === "Escape") {
-      input.blur();
-    }
-  });
-
-  newChatBtn?.addEventListener("click", () => {
-    const box = document.getElementById("chat-messages");
-    if (box) box.replaceChildren();
-    document.body.classList.remove("chat-active");
-    document.querySelectorAll(".orvyn-chip").forEach((c) => c.classList.remove("is-selected"));
-    if (input) {
-      input.value = "";
-      resizeInput();
-      input.focus();
-    }
-  });
-
-  document.querySelectorAll(".orvyn-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll(".orvyn-chip").forEach((c) => c.classList.remove("is-selected"));
-      chip.classList.add("is-selected");
-      const prompt = chip.getAttribute("data-prompt") || chip.textContent.trim();
-      sendPrompt(prompt);
-    });
-  });
-
-  document.querySelectorAll("[data-dock-tool]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const active = btn.classList.toggle("is-active");
-      const toolName = btn.getAttribute("data-dock-tool") || btn.textContent.trim();
-      appendMessage("agent", `[Tool · ${toolName}] ${active ? "enabled for next prompt." : "disabled."}`);
-    });
-  });
-}
-
-function initStepsAndHub() {
-  const stepStates = [
-    {
-      badge: "Step 01 · Rule Setup",
-      title: "“Auto-approve refunds under $100, pause & notify me above $500.”",
-      rows: [
-        ["Trigger", "Refund request created"],
-        ["Threshold", "> $500.00 requires sign-off"],
-        ["Channel", "Mobile + Web Inbox"],
-      ],
-    },
-    {
-      badge: "Step 02 · App Scopes",
-      title: "“Read order history & support threads; draft replies without sending.”",
-      rows: [
-        ["Orders & Billing", "Read + Guarded Refund"],
-        ["Support Inbox", "Read + Draft Reply"],
-        ["CRM Accounts", "Read Tier & Notes"],
-      ],
-    },
-    {
-      badge: "Step 03 · Final Call",
-      title: "“Order #4821 ($640.00) paused — awaiting your one-tap approval.”",
-      rows: [
-        ["Context", "Damaged item photo verified"],
-        ["Draft Reply", "Ready to send on approval"],
-        ["Audit Trail", "Logged with timestamp"],
-      ],
-    },
-  ];
-
-  document.querySelectorAll(".orvyn-step").forEach((stepEl, idx) => {
-    if (idx === 0) stepEl.classList.add("is-active");
-    stepEl.addEventListener("click", () => {
-      document.querySelectorAll(".orvyn-step").forEach((el) => el.classList.remove("is-active"));
-      stepEl.classList.add("is-active");
-
-      const data = stepStates[idx];
-      const badge = document.getElementById("stepPreviewBadge");
-      const title = document.getElementById("stepPreviewTitle");
-      const rows = document.getElementById("stepPreviewRows");
-      if (!data || !badge || !title || !rows) return;
-
-      badge.textContent = data.badge;
-      title.textContent = data.title;
-      rows.innerHTML = data.rows
-        .map(([k, v]) => `<div class="orvyn-preview-row"><span>${k}</span><strong>${v}</strong></div>`)
-        .join("");
-    });
-  });
-
-  const hubScopeDetails = {
-    Inbox: "Read threads · Draft replies · Never sends external emails without approval.",
-    Orders: "Lookup order status & shipping delays · Flags exceptions before reship.",
-    Billing: "Inspect refund eligibility · Pauses refunds above your threshold.",
-    CRM: "Read customer tier & prior notes · Logs clean summaries after action.",
-    Webhooks: "Signed JSON payloads · Triggers internal backend routes with guardrails.",
-    Docs: "Read runbooks & policy limits · Grounded context without editing source files.",
-  };
-
-  document.querySelectorAll(".orvyn-hub-node").forEach((node) => {
-    const label = node.textContent.trim();
-    const updateScope = () => {
-      document.querySelectorAll(".orvyn-hub-node").forEach((el) => el.classList.remove("is-selected"));
-      node.classList.add("is-selected");
-      const bar = document.getElementById("orvynHubScopeBar");
-      if (bar && hubScopeDetails[label]) {
-        bar.innerHTML = `<strong>${label}:</strong> ${hubScopeDetails[label]}`;
-      }
-    };
-    node.addEventListener("mouseenter", updateScope);
-    node.addEventListener("click", updateScope);
-  });
-}
-
-function initHitlApproval() {
-  document.querySelectorAll("[data-approval]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const group = btn.closest(".orvyn-approval-float__actions") || document;
-      group.querySelectorAll("[data-approval]").forEach((b) => b.classList.remove("is-chosen"));
-      btn.classList.add("is-chosen");
-
-      const approved = btn.getAttribute("data-approval") === "approve";
-      const logLine = approved
-        ? "Approved: Refund of $640.00 for Order #4821 executed & logged."
-        : "Declined: Refund of $640.00 for Order #4821 blocked & logged.";
-
-      const feedback = document.getElementById("orvynApprovalFeedback");
-      if (feedback) {
-        feedback.textContent = logLine;
-        feedback.classList.toggle("is-approved", approved);
-        feedback.classList.toggle("is-declined", !approved);
-      }
-      appendMessage("agent", `[HITL] ${logLine}`);
-    });
-  });
-}
-
-function initPricingAndFaq() {
-  const toggle = document.getElementById("billing-toggle");
-  const priceEls = document.querySelectorAll("[data-monthly][data-yearly]");
-  const periodEls = document.querySelectorAll("[data-billing-label]");
-
-  if (toggle && priceEls.length) {
-    const updatePrices = () => {
-      const isYearly = Boolean(toggle.checked);
-      priceEls.forEach((el) => {
-        const val = isYearly ? el.getAttribute("data-yearly") : el.getAttribute("data-monthly");
-        if (val) el.textContent = val;
-      });
-      periodEls.forEach((el) => {
-        el.textContent = isYearly ? "billed yearly (-20%)" : "billed monthly";
-      });
-    };
-    toggle.addEventListener("change", updatePrices);
-    updatePrices();
-  }
-
-  document.querySelectorAll(".orvyn-faq__question").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const answer = btn.nextElementSibling;
-      const icon = btn.querySelector(".orvyn-faq__icon");
-      const expanded = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!expanded));
-      if (answer) answer.hidden = expanded;
-      if (icon) icon.textContent = expanded ? "+" : "−";
-    });
-  });
-}
-
-function initNavigation() {
-  const navToggle = document.getElementById("orvynNavToggle");
-  const mobileMenu = document.getElementById("orvynMobileMenu");
-
-  if (navToggle && mobileMenu) {
-    navToggle.addEventListener("click", () => {
-      const isOpen = navToggle.getAttribute("aria-expanded") === "true";
-      navToggle.setAttribute("aria-expanded", String(!isOpen));
-      mobileMenu.hidden = isOpen;
-    });
-
-    mobileMenu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navToggle.setAttribute("aria-expanded", "false");
-        mobileMenu.hidden = true;
-      });
-    });
-  }
-
-  document.querySelectorAll('a[href="#top"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      setTimeout(() => {
-        document.getElementById("message-input")?.focus();
-      }, 350);
-    });
-  });
-
-  const links = Array.from(document.querySelectorAll('.orvyn-nav__link[href^="#"], .orvyn-nav__links a[href^="#"]'));
-  if (!links.length || !("IntersectionObserver" in window)) return;
-
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
-  if (!sections.length) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const id = `#${entry.target.id}`;
-        links.forEach((link) => {
-          link.classList.toggle("is-active", link.getAttribute("href") === id);
-        });
-      });
-    },
-    { rootMargin: "-25% 0px -60% 0px", threshold: 0.05 }
-  );
-
-  sections.forEach((sec) => observer.observe(sec));
-}
-
-function initModalAndExtras() {
-  const modal = document.getElementById("orvynModal");
-  const titleEl = document.getElementById("orvynModalTitle");
-  const form = document.getElementById("orvynModalForm");
-  const feedback = document.getElementById("orvynModalFeedback");
-
-  const openModal = (mode) => {
-    if (!modal) return;
-    if (titleEl) {
-      titleEl.textContent = mode === "login" ? "Log in to Orvyn" : "Get started with Orvyn";
-    }
-    if (feedback) feedback.textContent = "";
-    modal.hidden = false;
-  };
-
-  const closeModal = () => {
-    if (modal) modal.hidden = true;
-  };
-
-  document.querySelectorAll("[data-open-modal]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      openModal(el.getAttribute("data-open-modal") || "signup");
-    });
-  });
-
-  document.querySelectorAll("[data-close-modal]").forEach((el) => {
-    el.addEventListener("click", closeModal);
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal && !modal.hidden) closeModal();
-  });
-
-  form?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (feedback) {
-      feedback.textContent = "Workspace rule saved locally. Ready to hand off tasks.";
-    }
-  });
-
-  const voiceBtn = document.querySelector('[data-dock-tool="Voice"]');
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (voiceBtn && SpeechRec) {
-    voiceBtn.addEventListener("click", () => {
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      voiceBtn.classList.add("is-listening");
-      rec.onresult = (ev) => {
-        const transcript = ev.results?.[0]?.[0]?.transcript || "";
-        const input = document.getElementById("message-input");
-        if (input && transcript) {
-          input.value = transcript;
-          resizeInput();
-          input.focus();
-        }
-      };
-      rec.onend = () => voiceBtn.classList.remove("is-listening");
-      rec.onerror = () => voiceBtn.classList.remove("is-listening");
-      rec.start();
-    });
-  }
-
-  const approvalCard = document.querySelector(".orvyn-approval-float");
-  if (approvalCard && !approvalCard.querySelector(".orvyn-approval-float__log")) {
-    const logEl = document.createElement("div");
-    logEl.className = "orvyn-approval-float__log";
-    logEl.textContent = "Audit trail: Waiting for operator decision";
-    approvalCard.appendChild(logEl);
-
-    approvalCard.querySelectorAll("[data-approval]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        const actionLabel = btn.getAttribute("data-approval") === "approve" ? "APPROVED" : "DECLINED";
-        logEl.textContent = `Audit trail: ${actionLabel} · Order #4821 · ${timeStr}`;
-      });
-    });
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  resizeInput();
-  initChatAndDock();
-  initStepsAndHub();
-  initHitlApproval();
-  initPricingAndFaq();
-  initNavigation();
-  initModalAndExtras();
-  checkAgentStatus();
-});
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orvyn — Guarded AI Operations Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="orvyn.css" />
+</head>
+<body>
+  <!-- Hero & Interactive Stage -->
+  <header class="orvyn-hero" id="top">
+    <div class="orvyn-hero__bg"></div>
+    <div class="orvyn-hero__fade"></div>
+
+    <div class="orvyn-hero__content">
+      <nav class="orvyn-nav" aria-label="Primary navigation">
+        <a href="#top" class="orvyn-brand">
+          <span class="orvyn-brand__mark">O</span>
+          <span>Orvyn</span>
+        </a>
+
+        <ul class="orvyn-nav__links">
+          <li><a href="#workflow" class="orvyn-nav__link">Workflow</a></li>
+          <li><a href="#impact" class="orvyn-nav__link">Impact</a></li>
+          <li><a href="#integrations" class="orvyn-nav__link">Integrations</a></li>
+          <li><a href="#approvals" class="orvyn-nav__link">Approvals</a></li>
+          <li><a href="#pricing" class="orvyn-nav__link">Pricing</a></li>
+          <li><a href="#faq" class="orvyn-nav__link">FAQ</a></li>
+        </ul>
+
+        <div class="orvyn-nav__actions">
+          <a href="#login" class="orvyn-nav__login" data-open-modal="login">Log in</a>
+          <a href="#get-started" class="orvyn-nav__cta" data-open-modal="signup">Get started</a>
+          <button
+            type="button"
+            class="orvyn-nav__toggle"
+            id="orvynNavToggle"
+            aria-expanded="false"
+            aria-controls="orvynMobileMenu"
+            aria-label="Toggle menu"
+          >
+            ☰
+          </button>
+        </div>
+      </nav>
+
+      <div class="orvyn-mobile-menu" id="orvynMobileMenu" hidden>
+        <a href="#workflow">Workflow</a>
+        <a href="#impact">Impact</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#approvals">Approvals</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#login" data-open-modal="login">Log in</a>
+        <a href="#get-started" data-open-modal="signup">Get started</a>
+      </div>
+
+      <div class="orvyn-hero__inner" id="orvynHeroCopy">
+        <div class="orvyn-badge">
+          <span class="orvyn-badge__tag">v2.4</span>
+          <span>Human-in-the-Loop Guardrails for Operations</span>
+        </div>
+        <h1 class="orvyn-hero__title">Delegate routine ops. Keep the final call.</h1>
+        <p class="orvyn-hero__subtitle">
+          Orvyn triages support tickets, checks refund policies, and prepares order updates — pausing automatically whenever an action crosses your approval threshold.
+        </p>
+      </div>
+
+      <section class="orvyn-dock" id="orvynPromptDock" aria-label="Agent prompt dock">
+        <div class="orvyn-dock__top">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="orvyn-hero__anchor">
+              <i class="orvyn-hero__anchor-dot" aria-hidden="true"></i>
+              <span>Guardrail Engine</span>
+            </span>
+            <span id="agent-status" class="orvyn-status" data-state="checking">Checking :8000...</span>
+          </div>
+          <button type="button" id="new-chat-btn" class="orvyn-new-chat">New chat</button>
+        </div>
+
+        <div id="chat-messages" class="orvyn-messages" role="log" aria-live="polite"></div>
+
+        <form id="chat-form" class="orvyn-prompt-box">
+          <textarea
+            id="message-input"
+            class="orvyn-prompt__input"
+            rows="2"
+            placeholder="Ask Orvyn to audit refunds, check delayed orders, or triage your support inbox..."
+          ></textarea>
+
+          <div class="orvyn-prompt__bottom">
+            <div class="orvyn-prompt__tools">
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Search" title="Web & Policy Search" aria-label="Toggle Search">⌕</button>
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Docs" title="Runbooks & SOPs" aria-label="Toggle Docs">📄</button>
+              <button type="button" class="orvyn-tool-btn" data-dock-tool="Voice" title="Voice Input" aria-label="Voice Input">🎙️</button>
+            </div>
+
+            <div class="orvyn-prompt__right">
+              <select id="model-select" class="orvyn-model-select" aria-label="Select AI model">
+                <option value="auto" selected>Auto</option>
+                <option value="gemini">Gemini</option>
+                <option value="claude">Claude</option>
+                <option value="grok">Grok</option>
+              </select>
+              <button type="submit" id="send-button" class="orvyn-send-btn" aria-label="Run agent">↑</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="orvyn-chips">
+          <button type="button" class="orvyn-chip" data-prompt="Audit pending refunds over $500 and summarize exceptions.">Check refunds</button>
+          <button type="button" class="orvyn-chip" data-prompt="Find delayed shipments from the last 48 hours and draft customer updates.">Order updates</button>
+          <button type="button" class="orvyn-chip" data-prompt="Order has wrong item delivered; verify pick log and prepare guarded resolution.">Wrong order</button>
+          <button type="button" class="orvyn-chip" data-prompt="Triage open support tickets by urgency and draft replies.">Triage inbox</button>
+          <button type="button" class="orvyn-chip" data-prompt="Generate this week's operations and guardrail accuracy report.">Weekly report</button>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <!-- Partner Logos -->
+    <section class="orvyn-logos" aria-label="Trusted teams">
+      <div class="orvyn-logos__track">
+        <span>Northstar Commerce</span>
+        <span>Kestrel Logistics</span>
+        <span>Veloce Pay</span>
+        <span>Aether Cloud</span>
+        <span>Helios Retail</span>
+      </div>
+    </section>
+
+    <!-- 3-Step Workflow -->
+    <section class="orvyn-steps" id="workflow">
+      <span class="orvyn-pill-badge">How it works</span>
+      <div class="orvyn-steps__header">
+        <h2 class="orvyn-steps__title">Set boundaries once. Run workflows safely.</h2>
+        <p class="orvyn-steps__subtitle">
+          Click any step below to inspect how Orvyn enforces your thresholds before touching live customer data.
+        </p>
+      </div>
+
+      <div class="orvyn-steps__grid">
+        <div class="orvyn-step-preview">
+          <div class="orvyn-preview-card">
+            <div class="orvyn-preview-card__top">
+              <span class="orvyn-pill-badge" id="stepPreviewBadge">Step 01 · Rule Setup</span>
+              <span class="orvyn-preview-card__dot">● Guardrail Active</span>
+            </div>
+            <h3 class="orvyn-preview-card__title" id="stepPreviewTitle">
+              “Auto-approve refunds under $100, pause &amp; notify me above $500.”
+            </h3>
+            <div class="orvyn-preview-card__rows" id="stepPreviewRows">
+              <div class="orvyn-preview-row"><span>Trigger</span><strong>Refund or wrong-order report</strong></div>
+              <div class="orvyn-preview-row"><span>Threshold</span><strong>&gt; $500.00 requires sign-off</strong></div>
+              <div class="orvyn-preview-row"><span>Channel</span><strong>Mobile + Web Inbox</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="orvyn-steps__list">
+          <li class="orvyn-step is-active">
+            <span class="orvyn-step__num">01</span>
+            <div>
+              <h3 class="orvyn-step__title">Define plain-English approval rules</h3>
+              <p class="orvyn-step__desc">
+                Specify dollar caps, restricted actions, and escalation channels without writing custom policy scripts.
+              </p>
+            </div>
+          </li>
+          <li class="orvyn-step">
+            <span class="orvyn-step__num">02</span>
+            <div>
+              <h3 class="orvyn-step__title">Grant scoped read &amp; draft access</h3>
+              <p class="orvyn-step__desc">
+                Connect orders, billing, and support tools with least-privilege permissions so drafts stay safe until approved.
+              </p>
+            </div>
+          </li>
+          <li class="orvyn-step">
+            <span class="orvyn-step__num">03</span>
+            <div>
+              <h3 class="orvyn-step__title">Approve high-stakes calls in one tap</h3>
+              <p class="orvyn-step__desc">
+                When a refund or reship exceeds your threshold, Orvyn pauses with full context and logs your decision.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Bento Leverage Metrics -->
+    <section class="orvyn-leverage" id="impact">
+      <div class="orvyn-leverage__grid">
+        <div>
+          <span class="orvyn-pill-badge">Measured impact</span>
+          <h2 class="orvyn-leverage__title">More throughput without blind automation.</h2>
+          <p class="orvyn-leverage__desc">
+            Operations teams clear repetitive queues in minutes while keeping full visibility on every sensitive transaction.
+          </p>
+          <a href="#approvals" class="orvyn-leverage__link">See live approval guardrail →</a>
+        </div>
+
+        <div class="orvyn-bento">
+          <article class="orvyn-bento__card">
+            <div class="orvyn-bento__value">38h</div>
+            <p class="orvyn-bento__label">Saved per operator every month on routine ticket triage and refund checks.</p>
+          </article>
+          <article class="orvyn-bento__card">
+            <div class="orvyn-bento__value">98.4%</div>
+            <p class="orvyn-bento__label">Policy compliance rate across automated under-threshold resolutions.</p>
+          </article>
+          <article class="orvyn-bento__card orvyn-bento__card--wide">
+            <div class="orvyn-bento__value">&lt; 90 sec</div>
+            <p class="orvyn-bento__label">Median turnaround from customer request to verified draft reply or escalation card.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Stories -->
+    <section class="orvyn-stories">
+      <span class="orvyn-pill-badge">Operator stories</span>
+      <h2 class="orvyn-stories__title">Built for teams that can’t afford silent agent errors.</h2>
+
+      <div class="orvyn-stories__grid">
+        <article class="orvyn-story">
+          <img class="orvyn-story__photo" src="assets/cust-1.jpg" alt="Maya K. reviewing customer operations" />
+          <p class="orvyn-story__quote">
+            “Orvyn clears 80% of standard return checks automatically and pings me on Slack only when an order crosses $500.”
+          </p>
+          <div class="orvyn-story__author">
+            <span class="orvyn-story__avatar">MK</span>
+            <div>
+              <strong>Maya K.</strong>
+              <span>Head of CX, Northstar</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="orvyn-story">
+          <img class="orvyn-story__photo" src="assets/cust-2.jpg" alt="Daniel R. checking shipments" />
+          <p class="orvyn-story__quote">
+            “Every draft reply cites our exact shipping policy and never sends externally until a lead signs off.”
+          </p>
+          <div class="orvyn-story__author">
+            <span class="orvyn-story__avatar">DR</span>
+            <div>
+              <strong>Daniel R.</strong>
+              <span>Ops Lead, Kestrel</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="orvyn-story">
+          <img class="orvyn-story__photo" src="assets/cust-3.jpg" alt="Sara L. working on system workflows" />
+          <p class="orvyn-story__quote">
+            “We replaced three brittle webhook scripts with one guarded Orvyn workflow in a single afternoon.”
+          </p>
+          <div class="orvyn-story__author">
+            <span class="orvyn-story__avatar">SL</span>
+            <div>
+              <strong>Sara L.</strong>
+              <span>Systems Architect, Veloce</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="orvyn-story">
+          <img class="orvyn-story__photo" src="assets/cust-4.jpg" alt="Jonas T. reviewing finance and operations" />
+          <p class="orvyn-story__quote">
+            “The timestamped audit log gave our finance team immediate confidence to roll Orvyn out to billing.”
+          </p>
+          <div class="orvyn-story__author">
+            <span class="orvyn-story__avatar">JT</span>
+            <div>
+              <strong>Jonas T.</strong>
+              <span>VP Operations, Helios</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Problem vs Solution Split Box -->
+    <section class="orvyn-challenges">
+      <div class="orvyn-challenges__top">
+        <span class="orvyn-pill-badge">Why teams switch</span>
+        <h2 class="orvyn-challenges__title">Stop choosing between manual bottlenecks and risky auto-bots.</h2>
+      </div>
+
+      <div class="orvyn-split-box">
+        <div class="orvyn-split-box__col">
+          <div class="orvyn-dot-label"><i></i> Manual queue &amp; unguarded bots</div>
+          <h3 class="orvyn-split-box__heading">Where traditional workflows break down</h3>
+
+          <div class="orvyn-metric-row">
+            <div class="orvyn-metric-row__head">
+              <span>Repetitive context switching</span>
+              <strong>74% of shift</strong>
+            </div>
+            <div class="orvyn-bar"><span style="width: 74%"></span></div>
+          </div>
+
+          <div class="orvyn-metric-row">
+            <div class="orvyn-metric-row__head">
+              <span>Unreviewed refund leakage</span>
+              <strong>18% risk</strong>
+            </div>
+            <div class="orvyn-bar"><span style="width: 42%"></span></div>
+          </div>
+        </div>
+
+        <div class="orvyn-split-box__divider"></div>
+
+        <div class="orvyn-split-box__col">
+          <div class="orvyn-dot-label orvyn-dot-label--green"><i></i> Orvyn Guarded Execution</div>
+          <h3 class="orvyn-split-box__heading">Scoped autonomy with crisp sign-offs</h3>
+          <p class="orvyn-split-box__copy">
+            Orvyn gathers order history, verifies policy rules, and prepares exact payloads — executing low-risk steps automatically while pausing high-value actions for you.
+          </p>
+          <div class="orvyn-domain-pills">
+            <span>Refund caps</span>
+            <span>Draft-only email</span>
+            <span>Signed webhooks</span>
+            <span>Full audit trail</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Integrations Hub -->
+    <section class="orvyn-integrations-hub" id="integrations">
+      <span class="orvyn-pill-badge">Scoped connectors</span>
+      <h2 class="orvyn-integrations-hub__title">One hub. Least-privilege access across your stack.</h2>
+      <p class="orvyn-integrations-hub__subtitle">
+        Hover or click any node to inspect the exact permissions Orvyn holds for that tool.
+      </p>
+
+      <div class="orvyn-hub-diagram">
+        <div class="orvyn-hub-col">
+          <button type="button" class="orvyn-hub-node is-selected">Inbox</button>
+          <button type="button" class="orvyn-hub-node">Orders</button>
+          <button type="button" class="orvyn-hub-node">Billing</button>
+        </div>
+
+        <svg class="orvyn-hub-lines" viewBox="0 0 120 170" fill="none" aria-hidden="true">
+          <path d="M0 28 C60 28, 60 85, 120 85" stroke="#cbd5e1" stroke-width="2" />
+          <path d="M0 85 L120 85" stroke="#141519" stroke-width="2" />
+          <path d="M0 142 C60 142, 60 85, 120 85" stroke="#cbd5e1" stroke-width="2" />
+        </svg>
+
+        <div class="orvyn-hub-center" aria-label="Orvyn Core">O</div>
+
+        <svg class="orvyn-hub-lines" viewBox="0 0 120 170" fill="none" aria-hidden="true">
+          <path d="M0 85 C60 85, 60 28, 120 28" stroke="#cbd5e1" stroke-width="2" />
+          <path d="M0 85 L120 85" stroke="#cbd5e1" stroke-width="2" />
+          <path d="M0 85 C60 85, 60 142, 120 142" stroke="#cbd5e1" stroke-width="2" />
+        </svg>
+
+        <div class="orvyn-hub-col">
+          <button type="button" class="orvyn-hub-node">CRM</button>
+          <button type="button" class="orvyn-hub-node">Webhooks</button>
+          <button type="button" class="orvyn-hub-node">Docs</button>
+        </div>
+      </div>
+
+      <div class="orvyn-hub-scope-bar" id="orvynHubScopeBar">
+        <strong>Inbox:</strong> Read threads · Draft replies · Never sends external emails without approval.
+      </div>
+    </section>
+
+    <!-- Human-in-the-Loop Stage -->
+    <section class="orvyn-hitl" id="approvals">
+      <div class="orvyn-hitl__top">
+        <span class="orvyn-pill-badge">Human-in-the-Loop</span>
+        <h2 class="orvyn-hitl__title">Test a live approval pause right here.</h2>
+      </div>
+
+      <div class="orvyn-hitl__grid">
+        <div class="orvyn-hitl__side">
+          <div class="orvyn-hitl__mini-card">
+            <h3>Policy Triggered</h3>
+            <p>Refund amount ($640.00) exceeds your $500.00 automatic approval threshold.</p>
+          </div>
+          <div class="orvyn-hitl__mini-card">
+            <h3>Evidence Verified</h3>
+            <p>Carrier damage scan and customer order history attached automatically.</p>
+          </div>
+        </div>
+
+        <div class="orvyn-hitl__center">
+          <div class="orvyn-hitl__backdrop"></div>
+          <div class="orvyn-approval-float">
+            <div class="orvyn-approval-float__head">
+              <span class="orvyn-approval-float__tag">Approval Required</span>
+              <span>Threshold &gt; $500</span>
+            </div>
+            <div class="orvyn-approval-float__title">Refund $640.00 for Order #4821?</div>
+            <div class="orvyn-approval-float__actions">
+              <button type="button" class="orvyn-btn-dark" data-approval="approve">Approve</button>
+              <button type="button" class="orvyn-btn-light" data-approval="decline">Decline</button>
+            </div>
+            <p class="orvyn-approval-float__feedback" id="orvynApprovalFeedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="orvyn-hitl__side">
+          <div class="orvyn-hitl__mini-card">
+            <h3>One-Tap Execution</h3>
+            <p>Approving dispatches the refund API call and sends the prepared customer email.</p>
+          </div>
+          <div class="orvyn-hitl__mini-card">
+            <h3>Full Timestamped History</h3>
+            <p>Every sign-off or decline is written to your workspace audit trail.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="orvyn-pricing" id="pricing">
+      <div class="orvyn-pricing__top">
+        <span class="orvyn-pill-badge">Transparent pricing</span>
+        <h2 class="orvyn-pricing__title">Start free. Scale when your workflows do.</h2>
+        <div class="orvyn-billing-toggle">
+          <span>Monthly</span>
+          <label class="orvyn-billing-switch">
+            <input type="checkbox" id="billing-toggle" />
+            <span>Yearly (-20%)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="orvyn-pricing__grid">
+        <article class="orvyn-price-card">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Starter</span>
+          </div>
+          <div class="orvyn-price-card__amount" data-monthly="$0" data-yearly="$0">$0</div>
+          <p class="orvyn-price-card__desc"><span data-billing-label>billed monthly</span> · For solo builders testing guarded workflows.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Up to 250 guarded runs / month</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>2 connected workspaces</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Web approval inbox &amp; audit log</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup">Start free trial</a>
+        </article>
+
+        <article class="orvyn-price-card orvyn-price-card--dark">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Pro Operations</span>
+            <span class="orvyn-popular-pill">Most Popular</span>
+          </div>
+          <div class="orvyn-price-card__amount" data-monthly="$49" data-yearly="$39">$49</div>
+          <p class="orvyn-price-card__desc"><span data-billing-label>billed monthly</span> · For growing support &amp; commerce teams.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>5,000 guarded runs / month</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Multi-model routing (Auto, Gemini, Claude, Grok)</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Custom threshold rules &amp; Slack alerts</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup">Get started</a>
+        </article>
+
+        <article class="orvyn-price-card">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Enterprise</span>
+          </div>
+          <div class="orvyn-price-card__amount" data-monthly="$199" data-yearly="$159">$199</div>
+          <p class="orvyn-price-card__desc"><span data-billing-label>billed monthly</span> · Dedicated VPC, SSO, and custom SLAs.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Unlimited runs &amp; custom webhooks</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Role-based approval chains</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Dedicated solutions engineer</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup">Talk to us</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="orvyn-faq" id="faq">
+      <div class="orvyn-faq__grid">
+        <div>
+          <span class="orvyn-pill-badge">FAQ</span>
+          <h2 class="orvyn-faq__title">Questions before you connect your stack.</h2>
+        </div>
+
+        <div class="orvyn-faq__list">
+          <div class="orvyn-faq__item">
+            <button type="button" class="orvyn-faq__question" aria-expanded="true">
+              <span>Can Orvyn send external emails or issue refunds without permission?</span>
+              <span class="orvyn-faq__icon">−</span>
+            </button>
+            <div class="orvyn-faq__answer">
+              <p>No. Any action above your configured threshold or marked as draft-only pauses automatically until a human operator clicks Approve.</p>
+            </div>
+          </div>
+
+          <div class="orvyn-faq__item">
+            <button type="button" class="orvyn-faq__question" aria-expanded="false">
+              <span>How does multi-model routing work in Auto mode?</span>
+              <span class="orvyn-faq__icon">+</span>
+            </button>
+            <div class="orvyn-faq__answer" hidden>
+              <p>Auto mode routes fast triage tasks to low-latency models and complex policy checks to deeper reasoning models, or lets you pin Gemini, Claude, or Grok manually.</p>
+            </div>
+          </div>
+
+          <div class="orvyn-faq__item">
+            <button type="button" class="orvyn-faq__question" aria-expanded="false">
+              <span>Can I run Orvyn against my own local FastAPI backend?</span>
+              <span class="orvyn-faq__icon">+</span>
+            </button>
+            <div class="orvyn-faq__answer" hidden>
+              <p>Yes. The frontend connects directly to <code>http://127.0.0.1:8000</code> for health checks and chat execution, with automatic demo fallback when offline.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dark CTA -->
+    <section class="orvyn-dark-cta">
+      <div class="orvyn-dark-cta__box">
+        <div class="orvyn-dark-cta__content">
+          <div class="orvyn-bot-badge">O</div>
+          <h2 class="orvyn-dark-cta__title">Ready to hand off your first queue?</h2>
+          <p class="orvyn-dark-cta__desc">
+            Set your approval rules in two minutes and keep full control over every high-stakes action.
+          </p>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup">Get started free</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="orvyn-footer">
+    <div class="orvyn-footer__grid">
+      <div class="orvyn-footer__brand">
+        <a href="#top" class="orvyn-brand">
+          <span class="orvyn-brand__mark">O</span>
+          <span>Orvyn</span>
+        </a>
+        <p>Guarded AI operations platform built for human-in-the-loop precision.</p>
+      </div>
+
+      <div class="orvyn-footer__col">
+        <h4>Product</h4>
+        <a href="#workflow">Workflow</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#approvals">Approvals</a>
+      </div>
+
+      <div class="orvyn-footer__col">
+        <h4>Resources</h4>
+        <a href="#impact">Case Studies</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="orvyn-footer__col">
+        <h4>Account</h4>
+        <a href="#login" data-open-modal="login">Log in</a>
+        <a href="#get-started" data-open-modal="signup">Create workspace</a>
+      </div>
+    </div>
+
+    <div class="orvyn-footer__bottom">
+      <span>© 2026 Orvyn AI. All rights reserved.</span>
+      <span>Built for guarded autonomy.</span>
+    </div>
+  </footer>
+
+  <!-- Workspace Modal -->
+  <div class="orvyn-modal" id="orvynModal" hidden role="dialog" aria-modal="true" aria-labelledby="orvynModalTitle">
+    <div class="orvyn-modal__backdrop" data-close-modal></div>
+    <div class="orvyn-modal__dialog">
+      <div class="orvyn-modal__head">
+        <h3 id="orvynModalTitle">Get started with Orvyn</h3>
+        <button type="button" class="orvyn-modal__close" data-close-modal aria-label="Close modal">×</button>
+      </div>
+      <p class="orvyn-modal__desc">
+        Connect your workspace rules and test guarded agent workflows in minutes.
+      </p>
+      <form class="orvyn-modal__form" id="orvynModalForm">
+        <label class="orvyn-modal__field">
+          <span>Work email</span>
+          <input type="email" required placeholder="you@company.com" />
+        </label>
+        <label class="orvyn-modal__field">
+          <span>Default approval cap ($)</span>
+          <input type="number" min="0" step="50" value="500" />
+        </label>
+        <button type="submit" class="orvyn-btn-dark orvyn-modal__submit">Continue to Orvyn</button>
+      </form>
+      <p class="orvyn-modal__feedback" id="orvynModalFeedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="orvyn.js"></script>
+</body>
+</html>
 

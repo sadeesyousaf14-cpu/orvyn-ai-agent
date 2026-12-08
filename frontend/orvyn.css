@@ -1,4 +1,7 @@
-﻿:root {
+﻿/* ==========================================================================
+   1. DESIGN TOKENS & BASE STYLES
+   ========================================================================== */
+:root {
   --bg-page: #ffffff;
   --bg-soft: #f7f7f8;
   --bg-elevated: #ffffff;
@@ -78,7 +81,7 @@ select {
 section[id],
 footer[id],
 header[id] {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 28px;
 }
 
 button:focus-visible,
@@ -90,7 +93,6 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Shared Pill Badge */
 .orvyn-pill-badge {
   display: inline-flex;
   align-items: center;
@@ -104,11 +106,13 @@ a:focus-visible {
   letter-spacing: 0.01em;
 }
 
-/* Hero & Top Navigation */
+/* ==========================================================================
+   2. HERO, NAVIGATION, STAGE ZOOM & PROMPT DOCK
+   ========================================================================== */
 .orvyn-hero {
   position: relative;
-  min-height: 700px;
-  padding: 20px 24px 52px;
+  min-height: 540px;
+  padding: 18px 24px 44px;
   overflow: hidden;
   background:
     radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.55), transparent 45%),
@@ -128,17 +132,41 @@ a:focus-visible {
   z-index: 0;
 }
 
+.orvyn-hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orvyn-hero__media {
+  width: min(560px, 86vw);
+  height: 46%;
+  max-height: 360px;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: 22px 22px 0 0;
+  transform: scale(1) translateY(8px);
+  transform-origin: center 25%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .orvyn-hero__fade {
   position: absolute;
   inset: auto 0 0 0;
   height: 180px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
   pointer-events: none;
+  z-index: 2;
 }
 
 .orvyn-hero__content {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   max-width: 1120px;
   margin: 0 auto;
 }
@@ -148,7 +176,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 6px 4px 28px;
+  padding: 6px 4px 20px;
 }
 
 .orvyn-brand {
@@ -271,25 +299,28 @@ a:focus-visible {
   background: var(--bg-soft);
 }
 
-/* Hero Copy */
 .orvyn-hero__inner {
-  max-width: 680px;
-  margin: 24px auto 32px;
+  position: relative;
+  z-index: 4;
+  max-width: 780px;
+  margin: 24px auto 0;
+  padding: 6px 16px;
   text-align: center;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .orvyn-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px 5px 6px;
+  padding: 4px 12px 4px 6px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.84);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  font-size: 0.78rem;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  font-size: 0.76rem;
   color: var(--ink-primary);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .orvyn-badge__tag {
@@ -297,37 +328,70 @@ a:focus-visible {
   border-radius: var(--radius-pill);
   background: var(--ink-primary);
   color: #ffffff;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
 }
 
 .orvyn-hero__title {
-  margin: 0 0 14px;
-  font-size: clamp(2.35rem, 5.2vw, 3.8rem);
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  margin: 0 auto 12px;
+  max-width: 780px;
+  font-size: clamp(1.95rem, 3.6vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   font-weight: 600;
 }
 
 .orvyn-hero__subtitle {
   margin: 0 auto;
   max-width: 540px;
-  font-size: 1rem;
+  font-size: 0.94rem;
   line-height: 1.55;
-  color: rgba(20, 21, 25, 0.78);
+  color: rgba(20, 21, 25, 0.8);
 }
 
-/* Floating Prompt Dock */
+.orvyn-hero__anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.orvyn-hero__anchor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-peach-ink);
+  box-shadow: 0 0 0 4px rgba(212, 106, 39, 0.16);
+}
+
 .orvyn-dock {
+  position: relative;
+  z-index: 5;
   max-width: 700px;
-  margin: 0 auto;
+  margin: 44px auto 28px;
   padding: 14px 16px;
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow: var(--shadow-float);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+.orvyn-hero.is-engaged .orvyn-hero__media {
+  transform: scale(1.15) translateY(-4px);
+}
+
+.orvyn-hero.is-engaged .orvyn-hero__inner {
+  transform: translateY(-4px);
+}
+
+.orvyn-hero.is-engaged .orvyn-dock {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 64px rgba(20, 21, 25, 0.18);
 }
 
 .orvyn-dock__top {
@@ -585,7 +649,9 @@ a:focus-visible {
   border-color: var(--ink-primary);
 }
 
-/* Logos Row */
+/* ==========================================================================
+   3. PARTNER LOGOS & WORKFLOW STEPS
+   ========================================================================== */
 .orvyn-logos {
   max-width: 1120px;
   margin: 0 auto;
@@ -603,7 +669,6 @@ a:focus-visible {
   font-weight: 600;
 }
 
-/* Steps Section */
 .orvyn-steps {
   max-width: 1120px;
   margin: 0 auto;
@@ -757,7 +822,9 @@ a:focus-visible {
   color: var(--ink-secondary);
 }
 
-/* Bento Leverage Section */
+/* ==========================================================================
+   4. BENTO METRICS, OPERATOR STORIES & SPLIT CHALLENGES
+   ========================================================================== */
 .orvyn-leverage {
   max-width: 1120px;
   margin: 0 auto;
@@ -831,7 +898,6 @@ a:focus-visible {
   line-height: 1.45;
 }
 
-/* 4-Card Customer Stories */
 .orvyn-stories {
   max-width: 1120px;
   margin: 0 auto;
@@ -869,22 +935,14 @@ a:focus-visible {
 }
 
 .orvyn-story__photo {
+  width: 100%;
   height: 140px;
+  object-fit: cover;
+  object-position: center top;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #16181d 0%, #2a2e39 100%);
   border: 1px solid rgba(20, 21, 25, 0.08);
-}
-
-.orvyn-story:nth-child(2) .orvyn-story__photo {
-  background: linear-gradient(135deg, #1d2230 0%, #374151 100%);
-}
-
-.orvyn-story:nth-child(3) .orvyn-story__photo {
-  background: linear-gradient(135deg, #241f1c 0%, #3f362e 100%);
-}
-
-.orvyn-story:nth-child(4) .orvyn-story__photo {
-  background: linear-gradient(135deg, #17212b 0%, #2d4256 100%);
+  background: var(--bg-soft);
+  display: block;
 }
 
 .orvyn-story__quote {
@@ -921,7 +979,6 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-/* Problem vs Solution Split Box */
 .orvyn-challenges {
   max-width: 1120px;
   margin: 0 auto;
@@ -1035,7 +1092,9 @@ a:focus-visible {
   font-weight: 500;
 }
 
-/* Integrations Hub Diagram */
+/* ==========================================================================
+   5. INTEGRATIONS HUB & HUMAN-IN-THE-LOOP APPROVALS
+   ========================================================================== */
 .orvyn-integrations-hub {
   max-width: 1120px;
   margin: 0 auto;
@@ -1123,7 +1182,6 @@ a:focus-visible {
   color: var(--ink-primary);
 }
 
-/* Human-in-the-Loop Stage */
 .orvyn-hitl {
   max-width: 1120px;
   margin: 0 auto;
@@ -1288,7 +1346,9 @@ a:focus-visible {
   color: var(--ink-muted);
 }
 
-/* Pricing & Billing Toggle */
+/* ==========================================================================
+   6. PRICING, FAQ, DARK CTA, FOOTER & MODAL
+   ========================================================================== */
 .orvyn-pricing {
   max-width: 1120px;
   margin: 0 auto;
@@ -1403,6 +1463,32 @@ a:focus-visible {
   flex-grow: 1;
 }
 
+.orvyn-price-card__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+.orvyn-price-check {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: rgba(21, 128, 61, 0.14);
+  color: var(--success-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.orvyn-price-card--dark .orvyn-price-check {
+  background: rgba(217, 249, 157, 0.18);
+  color: #d9f99d;
+}
+
 .orvyn-price-btn {
   display: inline-flex;
   align-items: center;
@@ -1429,7 +1515,6 @@ a:focus-visible {
   color: var(--ink-primary);
 }
 
-/* Split FAQ */
 .orvyn-faq {
   max-width: 1120px;
   margin: 0 auto;
@@ -1494,7 +1579,6 @@ a:focus-visible {
   margin: 0;
 }
 
-/* Dark CTA & Footer */
 .orvyn-dark-cta {
   max-width: 1120px;
   margin: 0 auto;
@@ -1509,15 +1593,6 @@ a:focus-visible {
   color: #ffffff;
   padding: 64px 28px;
   text-align: center;
-}
-
-.orvyn-dark-cta__waves {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
 }
 
 .orvyn-dark-cta__content {
@@ -1609,7 +1684,6 @@ a:focus-visible {
   color: rgba(20, 21, 25, 0.65);
 }
 
-/* Modal */
 .orvyn-modal[hidden] {
   display: none;
 }
@@ -1706,7 +1780,9 @@ a:focus-visible {
   min-height: 1.2em;
 }
 
-/* Responsive Breakpoints */
+/* ==========================================================================
+   7. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
 @media (max-width: 1024px) {
   .orvyn-stories__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1753,7 +1829,19 @@ a:focus-visible {
 @media (max-width: 600px) {
   .orvyn-hero {
     min-height: auto;
-    padding: 16px 16px 40px;
+    padding: 16px 16px 36px;
+  }
+
+  .orvyn-hero__inner {
+    margin-top: 8px;
+  }
+
+  .orvyn-hero__media {
+    height: 220px;
+  }
+
+  .orvyn-dock {
+    margin: 32px auto 20px;
   }
 
   .orvyn-stories__grid,
@@ -1765,5 +1853,4 @@ a:focus-visible {
     max-width: 94%;
   }
 }
-
 
