@@ -15,7 +15,7 @@ def _utc_now() -> str:
 
 
 class OrvynStorage:
-    """SQLite-Persistenz für Workflow-Runs, Approvals, Pause-and-Resume und Audit-Logs."""
+    """SQLite-Persistenz für Chats, Memory/Regeln, Runs, Approvals und Audit-Logs."""
 
     def __init__(self, db_path: str | Path | None = None):
         self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
@@ -34,6 +34,32 @@ class OrvynStorage:
         with self._connect() as conn:
             conn.executescript(
                 """
+                CREATE TABLE IF NOT EXISTS chat_sessions (
+                    session_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    mode TEXT NOT NULL DEFAULT 'personal',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS chat_messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    mode TEXT NOT NULL DEFAULT 'personal',
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (session_id) REFERENCES chat_sessions(session_id) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS memories (
+                    memory_id TEXT PRIMARY KEY,
+                    scope TEXT NOT NULL DEFAULT 'personal',
+                    category TEXT NOT NULL DEFAULT 'rule',
+                    content TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS workflow_runs (
                     run_id TEXT PRIMARY KEY,
                     status TEXT NOT NULL,
@@ -72,6 +98,10 @@ class OrvynStorage:
                     FOREIGN KEY (run_id) REFERENCES workflow_runs(run_id)
                 );
 
+                CREATE INDEX IF NOT EXISTS idx_messages_session_id
+                    ON chat_messages(session_id, id);
+                CREATE INDEX IF NOT EXISTS idx_memories_scope
+                    ON memories(scope);
                 CREATE INDEX IF NOT EXISTS idx_runs_status
                     ON workflow_runs(status);
                 CREATE INDEX IF NOT EXISTS idx_approvals_status
@@ -88,6 +118,199 @@ class OrvynStorage:
                 summary="Refund & replacement review for Order #4821 ($640.00)",
                 run_id=None,
             )
+
+    # --- Chat Sessions & History ---
+
+    def ensure_session(
+        self,
+        session_id: str | None,
+        mode: str = "personal",
+        title: str = "New chat",
+    ) -> str:
+        sid = (session_id or "").strip() or str(uuid.uuid4())
+        now = _utc_now()
+        clean_mode = mode if mode in {"personal", "business"} else "personal"
+        clean_title = (title or "New chat").strip()[:80] or "New chat"
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT session_id FROM chat_sessions WHERE session_id = ?",
+                (sid,),
+            ).fetchone()
+            if not row:
+                conn.execute(
+                    """
+                    INSERT INTO chat_sessions (session_id, title, mode, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (sid, clean_title, clean_mode, now, now),
+                )
+        return sid
+
+    def add_message(
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        mode: str = "personal",
+    ) -> dict[str, Any]:
+        now = _utc_now()
+        clean_mode = mode if mode in {"personal", "business"} else "personal"
+        clean_content = content.strip()
+        sid = self.ensure_session(
+            session_id=session_id,
+            mode=clean_mode,
+            title=clean_content[:60] if role == "user" else "New chat",
+        )
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO chat_messages (session_id, role, content, mode, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (sid, role, clean_content, clean_mode, now),
+            )
+            if role == "user" and clean_content:
+                conn.execute(
+                    """
+                    UPDATE chat_sessions
+                    SET title = CASE WHEN title = 'New chat' THEN ? ELSE title END,
+                        mode = ?,
+                        updated_at = ?
+                    WHERE session_id = ?
+                    """,
+                    (clean_content[:60], clean_mode, now, sid),
+                )
+            else:
+                conn.execute(
+                    "UPDATE chat_sessions SET updated_at = ? WHERE session_id = ?",
+                    (now, sid),
+                )
+
+        return {
+            "session_id": sid,
+            "role": role,
+            "content": clean_content,
+            "mode": clean_mode,
+            "created_at": now,
+        }
+
+    def list_sessions(
+        self,
+        mode: str | None = None,
+        limit: int = 30,
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if mode in {"personal", "business"}:
+                rows = conn.execute(
+                    """
+                    SELECT session_id, title, mode, created_at, updated_at
+                    FROM chat_sessions
+                    WHERE mode = ?
+                    ORDER BY updated_at DESC
+                    LIMIT ?
+                    """,
+                    (mode, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT session_id, title, mode, created_at, updated_at
+                    FROM chat_sessions
+                    ORDER BY updated_at DESC
+                    LIMIT ?
+                    """,
+                    (limit,),
+                ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_session_messages(
+        self,
+        session_id: str,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, session_id, role, content, mode, created_at
+                FROM chat_messages
+                WHERE session_id = ?
+                ORDER BY id ASC
+                LIMIT ?
+                """,
+                (session_id, limit),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_session(self, session_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM chat_sessions WHERE session_id = ?",
+                (session_id,),
+            )
+
+    # --- Persistent Memory & Rules ---
+
+    def add_memory(
+        self,
+        content: str,
+        scope: str = "personal",
+        category: str = "rule",
+    ) -> dict[str, Any]:
+        mid = str(uuid.uuid4())[:8]
+        now = _utc_now()
+        clean_scope = scope if scope in {"personal", "business", "global"} else "personal"
+        clean_category = (category or "rule").strip() or "rule"
+        clean_content = content.strip()
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO memories (memory_id, scope, category, content, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (mid, clean_scope, clean_category, clean_content, now),
+            )
+
+        return {
+            "memory_id": mid,
+            "scope": clean_scope,
+            "category": clean_category,
+            "content": clean_content,
+            "created_at": now,
+        }
+
+    def list_memories(self, scope: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if scope in {"personal", "business", "global"}:
+                rows = conn.execute(
+                    """
+                    SELECT memory_id, scope, category, content, created_at
+                    FROM memories
+                    WHERE scope IN (?, 'global')
+                    ORDER BY created_at DESC
+                    """,
+                    (scope,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT memory_id, scope, category, content, created_at
+                    FROM memories
+                    ORDER BY created_at DESC
+                    """
+                ).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_memory(self, memory_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM memories WHERE memory_id = ?",
+                (memory_id,),
+            )
+
+    # --- Audit & Approvals ---
 
     def ensure_audit_run(self, run_id: str, prompt_label: str = "system_event") -> str:
         """Stellt sicher, dass für Foreign-Key-Integrität in audit_logs ein Run-Eintrag existiert."""
@@ -241,6 +464,8 @@ class OrvynStorage:
                     _utc_now(),
                 ),
             )
+
+    # --- Workflow Runs ---
 
     def create_or_pause_run(
         self,

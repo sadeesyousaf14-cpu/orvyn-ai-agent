@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orvyn — Guarded AI Operations Agent</title>
+  <title>Orvyn — Guarded AI Operations &amp; Personal Agent</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,7 +12,7 @@
   />
   <link rel="stylesheet" href="orvyn.css" />
 </head>
-<body>
+<body data-workspace-mode="personal">
   <!-- Hero & Interactive Stage -->
   <header class="orvyn-hero" id="top">
     <div class="orvyn-hero__bg"></div>
@@ -27,7 +27,7 @@
 
         <ul class="orvyn-nav__links">
           <li><a href="#workflow" class="orvyn-nav__link">Workflow</a></li>
-          <li><a href="#impact" class="orvyn-nav__link">Impact</a></li>
+          <li data-business-only hidden><a href="#impact" class="orvyn-nav__link">Impact</a></li>
           <li><a href="#integrations" class="orvyn-nav__link">Integrations</a></li>
           <li><a href="#approvals" class="orvyn-nav__link">Approvals</a></li>
           <li><a href="#pricing" class="orvyn-nav__link">Pricing</a></li>
@@ -52,7 +52,7 @@
 
       <div class="orvyn-mobile-menu" id="orvynMobileMenu" hidden>
         <a href="#workflow">Workflow</a>
-        <a href="#impact">Impact</a>
+        <a href="#impact" data-business-only hidden>Impact</a>
         <a href="#integrations">Integrations</a>
         <a href="#approvals">Approvals</a>
         <a href="#pricing">Pricing</a>
@@ -61,23 +61,38 @@
         <a href="#get-started" data-open-modal="signup">Get started</a>
       </div>
 
-      <div class="orvyn-hero__inner" id="orvynHeroCopy">
+      <div
+        class="orvyn-hero__inner"
+        id="orvynHeroCopy"
+        data-business-badge="v2.7 · Business"
+        data-business-badge-sub="Human-in-the-Loop Guardrails for Operations"
+        data-business-title="Delegate routine ops. Keep the final call."
+        data-business-subtitle="Orvyn triages support tickets, checks refund policies, and prepares order updates — pausing automatically whenever an action crosses your approval threshold."
+        data-personal-badge="v2.7 · Personal"
+        data-personal-badge-sub="Calm Daily Execution with Personal Guardrails"
+        data-personal-title="Clear your daily noise. Keep every call."
+        data-personal-subtitle="Orvyn organizes your day, flags spending or commitment thresholds, and drafts replies — pausing before anything external or costly goes out."
+      >
         <div class="orvyn-badge">
-          <span class="orvyn-badge__tag">v2.4</span>
-          <span>Human-in-the-Loop Guardrails for Operations</span>
+          <span class="orvyn-badge__tag" id="heroBadgeTag">v2.7 · Personal</span>
+          <span id="heroBadgeSub">Calm Daily Execution with Personal Guardrails</span>
         </div>
-        <h1 class="orvyn-hero__title">Delegate routine ops. Keep the final call.</h1>
-        <p class="orvyn-hero__subtitle">
-          Orvyn triages support tickets, checks refund policies, and prepares order updates — pausing automatically whenever an action crosses your approval threshold.
+        <h1 class="orvyn-hero__title" id="heroTitle">Clear your daily noise. Keep every call.</h1>
+        <p class="orvyn-hero__subtitle" id="heroSubtitle">
+          Orvyn organizes your day, flags spending or commitment thresholds, and drafts replies — pausing before anything external or costly goes out.
         </p>
       </div>
 
       <section class="orvyn-dock" id="orvynPromptDock" aria-label="Agent prompt dock">
         <div class="orvyn-dock__top">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="orvyn-mode-switch" role="group" aria-label="Workspace mode">
+              <button type="button" class="orvyn-mode-btn is-active" data-mode="personal" aria-pressed="true">Personal</button>
+              <button type="button" class="orvyn-mode-btn" data-mode="business" aria-pressed="false">Business</button>
+            </div>
             <span class="orvyn-hero__anchor">
               <i class="orvyn-hero__anchor-dot" aria-hidden="true"></i>
-              <span>Guardrail Engine</span>
+              <span id="engine-label">Guardrail Engine</span>
             </span>
             <span id="agent-status" class="orvyn-status" data-state="checking">Checking :8000...</span>
           </div>
@@ -91,7 +106,9 @@
             id="message-input"
             class="orvyn-prompt__input"
             rows="2"
-            placeholder="Ask Orvyn to audit refunds, check delayed orders, or triage your support inbox..."
+            data-business-placeholder="Ask Orvyn to audit refunds, check delayed orders, or triage your support inbox..."
+            data-personal-placeholder="Ask Orvyn to plan today's blocks, check a purchase limit, or draft a clear reply..."
+            placeholder="Ask Orvyn to plan today's blocks, check a purchase limit, or draft a clear reply..."
           ></textarea>
 
           <div class="orvyn-prompt__bottom">
@@ -104,29 +121,67 @@
             <div class="orvyn-prompt__right">
               <select id="model-select" class="orvyn-model-select" aria-label="Select AI model">
                 <option value="auto" selected>Auto</option>
-                <option value="gemini">Gemini</option>
-                <option value="claude">Claude</option>
-                <option value="grok">Grok</option>
+                <option value="guardrail">Guardrail Core</option>
               </select>
               <button type="submit" id="send-button" class="orvyn-send-btn" aria-label="Run agent">↑</button>
             </div>
           </div>
         </form>
 
-        <div class="orvyn-chips">
-          <button type="button" class="orvyn-chip" data-prompt="Audit pending refunds over $500 and summarize exceptions.">Check refunds</button>
-          <button type="button" class="orvyn-chip" data-prompt="Find delayed shipments from the last 48 hours and draft customer updates.">Order updates</button>
-          <button type="button" class="orvyn-chip" data-prompt="Order has wrong item delivered; verify pick log and prepare guarded resolution.">Wrong order</button>
-          <button type="button" class="orvyn-chip" data-prompt="Triage open support tickets by urgency and draft replies.">Triage inbox</button>
-          <button type="button" class="orvyn-chip" data-prompt="Generate this week's operations and guardrail accuracy report.">Weekly report</button>
+        <div class="orvyn-chips" id="orvynChips">
+          <button
+            type="button"
+            class="orvyn-chip"
+            data-business-label="Check refunds"
+            data-business-prompt="Audit pending refunds over $500 and summarize exceptions."
+            data-personal-label="Daily focus"
+            data-personal-prompt="Structure my top 3 priorities for today with realistic time blocks."
+            data-prompt="Structure my top 3 priorities for today with realistic time blocks."
+          >Daily focus</button>
+          <button
+            type="button"
+            class="orvyn-chip"
+            data-business-label="Order updates"
+            data-business-prompt="Find delayed shipments from the last 48 hours and draft customer updates."
+            data-personal-label="Spend check"
+            data-personal-prompt="Check upcoming subscriptions and pause anything above my monthly cap."
+            data-prompt="Check upcoming subscriptions and pause anything above my monthly cap."
+          >Spend check</button>
+          <button
+            type="button"
+            class="orvyn-chip"
+            data-business-label="Wrong order"
+            data-business-prompt="Order has wrong item delivered; verify pick log and prepare guarded resolution."
+            data-personal-label="Draft reply"
+            data-personal-prompt="Draft a concise, calm response and hold it for my review before sending."
+            data-prompt="Draft a concise, calm response and hold it for my review before sending."
+          >Draft reply</button>
+          <button
+            type="button"
+            class="orvyn-chip"
+            data-business-label="Triage inbox"
+            data-business-prompt="Triage open support tickets by urgency and draft replies."
+            data-personal-label="Clean inbox"
+            data-personal-prompt="Group unread messages into quick wins, deep replies, and noise to ignore."
+            data-prompt="Group unread messages into quick wins, deep replies, and noise to ignore."
+          >Clean inbox</button>
+          <button
+            type="button"
+            class="orvyn-chip"
+            data-business-label="Weekly report"
+            data-business-prompt="Generate this week's operations and guardrail accuracy report."
+            data-personal-label="Weekly reset"
+            data-personal-prompt="Summarize what moved forward this week and what to drop next week."
+            data-prompt="Summarize what moved forward this week and what to drop next week."
+          >Weekly reset</button>
         </div>
       </section>
     </div>
   </header>
 
   <main>
-    <!-- Partner Logos -->
-    <section class="orvyn-logos" aria-label="Trusted teams">
+    <!-- Partner Logos (Business only) -->
+    <section class="orvyn-logos" aria-label="Trusted teams" data-business-only hidden>
       <div class="orvyn-logos__track">
         <span>Northstar Commerce</span>
         <span>Kestrel Logistics</span>
@@ -142,7 +197,7 @@
       <div class="orvyn-steps__header">
         <h2 class="orvyn-steps__title">Set boundaries once. Run workflows safely.</h2>
         <p class="orvyn-steps__subtitle">
-          Click any step below to inspect how Orvyn enforces your thresholds before touching live customer data.
+          Click any step below to inspect how Orvyn enforces your thresholds before touching live data.
         </p>
       </div>
 
@@ -150,16 +205,16 @@
         <div class="orvyn-step-preview">
           <div class="orvyn-preview-card">
             <div class="orvyn-preview-card__top">
-              <span class="orvyn-pill-badge" id="stepPreviewBadge">Step 01 · Rule Setup</span>
+              <span class="orvyn-pill-badge" id="stepPreviewBadge">Step 01 · Personal Rules</span>
               <span class="orvyn-preview-card__dot">● Guardrail Active</span>
             </div>
             <h3 class="orvyn-preview-card__title" id="stepPreviewTitle">
-              “Auto-approve refunds under $100, pause &amp; notify me above $500.”
+              “Draft replies quietly, pause anything over 50 € or external commitments.”
             </h3>
             <div class="orvyn-preview-card__rows" id="stepPreviewRows">
-              <div class="orvyn-preview-row"><span>Trigger</span><strong>Refund or wrong-order report</strong></div>
-              <div class="orvyn-preview-row"><span>Threshold</span><strong>&gt; $500.00 requires sign-off</strong></div>
-              <div class="orvyn-preview-row"><span>Channel</span><strong>Mobile + Web Inbox</strong></div>
+              <div class="orvyn-preview-row"><span>Trigger</span><strong>Spend limit, invite, or message draft</strong></div>
+              <div class="orvyn-preview-row"><span>Threshold</span><strong>&gt; 50 € or external send needs approval</strong></div>
+              <div class="orvyn-preview-row"><span>Focus</span><strong>Fewer interruptions during deep blocks</strong></div>
             </div>
           </div>
         </div>
@@ -170,7 +225,7 @@
             <div>
               <h3 class="orvyn-step__title">Define plain-English approval rules</h3>
               <p class="orvyn-step__desc">
-                Specify dollar caps, restricted actions, and escalation channels without writing custom policy scripts.
+                Specify caps, restricted actions, and escalation channels without writing custom policy scripts.
               </p>
             </div>
           </li>
@@ -179,7 +234,7 @@
             <div>
               <h3 class="orvyn-step__title">Grant scoped read &amp; draft access</h3>
               <p class="orvyn-step__desc">
-                Connect orders, billing, and support tools with least-privilege permissions so drafts stay safe until approved.
+                Connect tools with least-privilege permissions so drafts stay safe until approved.
               </p>
             </div>
           </li>
@@ -188,7 +243,7 @@
             <div>
               <h3 class="orvyn-step__title">Approve high-stakes calls in one tap</h3>
               <p class="orvyn-step__desc">
-                When a refund or reship exceeds your threshold, Orvyn pauses with full context and logs your decision.
+                When an action crosses your threshold, Orvyn pauses with full context and logs your decision.
               </p>
             </div>
           </li>
@@ -196,8 +251,8 @@
       </div>
     </section>
 
-    <!-- Bento Leverage Metrics -->
-    <section class="orvyn-leverage" id="impact">
+    <!-- Bento Leverage Metrics (Business only) -->
+    <section class="orvyn-leverage" id="impact" data-business-only hidden>
       <div class="orvyn-leverage__grid">
         <div>
           <span class="orvyn-pill-badge">Measured impact</span>
@@ -219,14 +274,14 @@
           </article>
           <article class="orvyn-bento__card orvyn-bento__card--wide">
             <div class="orvyn-bento__value">&lt; 90 sec</div>
-            <p class="orvyn-bento__label">Median turnaround from customer request to verified draft reply or escalation card.</p>
+            <p class="orvyn-bento__label">Median turnaround from request to verified draft reply or escalation card.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Customer Stories -->
-    <section class="orvyn-stories">
+    <!-- Customer Stories (Business only) -->
+    <section class="orvyn-stories" data-business-only hidden>
       <span class="orvyn-pill-badge">Operator stories</span>
       <h2 class="orvyn-stories__title">Built for teams that can’t afford silent agent errors.</h2>
 
@@ -289,8 +344,8 @@
       </div>
     </section>
 
-    <!-- Problem vs Solution Split Box -->
-    <section class="orvyn-challenges">
+    <!-- Problem vs Solution Split Box (Business only) -->
+    <section class="orvyn-challenges" data-business-only hidden>
       <div class="orvyn-challenges__top">
         <span class="orvyn-pill-badge">Why teams switch</span>
         <h2 class="orvyn-challenges__title">Stop choosing between manual bottlenecks and risky auto-bots.</h2>
@@ -373,7 +428,7 @@
       </div>
 
       <div class="orvyn-hub-scope-bar" id="orvynHubScopeBar">
-        <strong>Inbox:</strong> Read threads · Draft replies · Never sends external emails without approval.
+        <strong>Inbox:</strong> Sorts messages &amp; drafts replies · Never sends without your go-ahead.
       </div>
     </section>
 
@@ -388,11 +443,11 @@
         <div class="orvyn-hitl__side">
           <div class="orvyn-hitl__mini-card">
             <h3>Policy Triggered</h3>
-            <p>Refund amount ($640.00) exceeds your $500.00 automatic approval threshold.</p>
+            <p id="hitlPolicyText">Annual software renewal (149,00 €) exceeds your 50,00 € personal auto-cap.</p>
           </div>
           <div class="orvyn-hitl__mini-card">
             <h3>Evidence Verified</h3>
-            <p>Carrier damage scan and customer order history attached automatically.</p>
+            <p id="hitlEvidenceText">Renewal date in 3 days and last 6 months of usage attached.</p>
           </div>
         </div>
 
@@ -401,9 +456,9 @@
           <div class="orvyn-approval-float">
             <div class="orvyn-approval-float__head">
               <span class="orvyn-approval-float__tag">Approval Required</span>
-              <span>Threshold &gt; $500</span>
+              <span id="hitlThresholdTag">Threshold &gt; 50 €</span>
             </div>
-            <div class="orvyn-approval-float__title">Refund $640.00 for Order #4821?</div>
+            <div class="orvyn-approval-float__title" id="hitlPromptTitle">Approve 149,00 € renewal for Cloud Suite?</div>
             <div class="orvyn-approval-float__actions">
               <button type="button" class="orvyn-btn-dark" data-approval="approve">Approve</button>
               <button type="button" class="orvyn-btn-light" data-approval="decline">Decline</button>
@@ -415,7 +470,7 @@
         <div class="orvyn-hitl__side">
           <div class="orvyn-hitl__mini-card">
             <h3>One-Tap Execution</h3>
-            <p>Approving dispatches the refund API call and sends the prepared customer email.</p>
+            <p>Approving dispatches the action and sends only approved drafts.</p>
           </div>
           <div class="orvyn-hitl__mini-card">
             <h3>Full Timestamped History</h3>
@@ -425,12 +480,12 @@
       </div>
     </section>
 
-    <!-- Pricing -->
+    <!-- Pricing (Strictly Isolated: Personal vs Business) -->
     <section class="orvyn-pricing" id="pricing">
       <div class="orvyn-pricing__top">
-        <span class="orvyn-pill-badge">Transparent pricing</span>
-        <h2 class="orvyn-pricing__title">Start free. Scale when your workflows do.</h2>
-        <div class="orvyn-billing-toggle">
+        <span class="orvyn-pill-badge" id="pricingBadge">Personal pricing</span>
+        <h2 class="orvyn-pricing__title" id="pricingTitle">Simple personal plans. Only what fits your everyday life.</h2>
+        <div class="orvyn-billing-toggle" id="businessBillingToggle" hidden>
           <span>Monthly</span>
           <label class="orvyn-billing-switch">
             <input type="checkbox" id="billing-toggle" />
@@ -439,7 +494,68 @@
         </div>
       </div>
 
-      <div class="orvyn-pricing__grid">
+      <!-- Personal Pricing Grid -->
+      <div class="orvyn-pricing__grid orvyn-pricing__grid--personal" id="personalPricingGrid" data-personal-only>
+        <article class="orvyn-price-card">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Free</span>
+          </div>
+          <div class="orvyn-price-card__amount">0 €</div>
+          <p class="orvyn-price-card__desc">forever free · Essential daily focus and basic guardrails.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Daily priority blocks &amp; quick notes</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Basic approval pauses on external sends</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Single personal workspace</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup" data-plan="Personal Free (0 €)">Start free</a>
+        </article>
+
+        <article class="orvyn-price-card orvyn-price-card--dark">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Plus</span>
+            <span class="orvyn-popular-pill">Most Popular</span>
+          </div>
+          <div class="orvyn-price-card__amount">9,99 €</div>
+          <p class="orvyn-price-card__desc">billed monthly · Full personal execution &amp; custom rules.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Unlimited daily routines &amp; drafts</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Custom spend &amp; commitment guardrails</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Guardrail Engine routing &amp; priority rules</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup" data-plan="Personal Plus (9,99 € / mo)">Choose Plus</a>
+        </article>
+
+        <article class="orvyn-price-card">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Family</span>
+          </div>
+          <div class="orvyn-price-card__amount">19,99 €</div>
+          <p class="orvyn-price-card__desc">billed monthly · Shared household guardrails for up to 5 members.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Up to 5 private personal spaces</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Shared household reminders &amp; caps</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Individual approval controls per member</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup" data-plan="Personal Family (19,99 € / mo)">Choose Family</a>
+        </article>
+
+        <article class="orvyn-price-card">
+          <div class="orvyn-price-card__head">
+            <span class="orvyn-price-card__tier">Annual</span>
+          </div>
+          <div class="orvyn-price-card__amount">199,99 €</div>
+          <p class="orvyn-price-card__desc">billed yearly · All Plus perks with one clean annual payment.</p>
+          <ul class="orvyn-price-card__list">
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Everything in Plus for 12 months</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Priority workflow &amp; rule backups</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Simple yearly billing, no monthly churn</span></li>
+          </ul>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup" data-plan="Personal Annual (199,99 € / yr)">Choose Annual</a>
+        </article>
+      </div>
+
+      <!-- Business Pricing Grid -->
+      <div class="orvyn-pricing__grid orvyn-pricing__grid--business" id="businessPricingGrid" data-business-only hidden>
         <article class="orvyn-price-card">
           <div class="orvyn-price-card__head">
             <span class="orvyn-price-card__tier">Starter</span>
@@ -451,7 +567,7 @@
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>2 connected workspaces</span></li>
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Web approval inbox &amp; audit log</span></li>
           </ul>
-          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup">Start free trial</a>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup" data-plan="Business Starter">Start free trial</a>
         </article>
 
         <article class="orvyn-price-card orvyn-price-card--dark">
@@ -463,10 +579,10 @@
           <p class="orvyn-price-card__desc"><span data-billing-label>billed monthly</span> · For growing support &amp; commerce teams.</p>
           <ul class="orvyn-price-card__list">
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>5,000 guarded runs / month</span></li>
-            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Multi-model routing (Auto, Gemini, Claude, Grok)</span></li>
+            <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Guardrail Engine policy &amp; threshold routing</span></li>
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Custom threshold rules &amp; Slack alerts</span></li>
           </ul>
-          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup">Get started</a>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup" data-plan="Business Pro Operations">Get started</a>
         </article>
 
         <article class="orvyn-price-card">
@@ -480,7 +596,7 @@
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Role-based approval chains</span></li>
             <li><span class="orvyn-price-check" aria-hidden="true">✓</span><span>Dedicated solutions engineer</span></li>
           </ul>
-          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup">Talk to us</a>
+          <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--light" data-open-modal="signup" data-plan="Business Enterprise">Talk to us</a>
         </article>
       </div>
     </section>
@@ -496,21 +612,21 @@
         <div class="orvyn-faq__list">
           <div class="orvyn-faq__item">
             <button type="button" class="orvyn-faq__question" aria-expanded="true">
-              <span>Can Orvyn send external emails or issue refunds without permission?</span>
+              <span>Can Orvyn send external emails or execute actions without permission?</span>
               <span class="orvyn-faq__icon">−</span>
             </button>
             <div class="orvyn-faq__answer">
-              <p>No. Any action above your configured threshold or marked as draft-only pauses automatically until a human operator clicks Approve.</p>
+              <p>No. Any action above your configured threshold or marked as draft-only pauses automatically until you explicitly click Approve.</p>
             </div>
           </div>
 
           <div class="orvyn-faq__item">
             <button type="button" class="orvyn-faq__question" aria-expanded="false">
-              <span>How does multi-model routing work in Auto mode?</span>
+              <span>How does routing work in Auto mode?</span>
               <span class="orvyn-faq__icon">+</span>
             </button>
             <div class="orvyn-faq__answer" hidden>
-              <p>Auto mode routes fast triage tasks to low-latency models and complex policy checks to deeper reasoning models, or lets you pin Gemini, Claude, or Grok manually.</p>
+              <p>Auto mode routes fast triage tasks to low-latency paths and complex policy checks to deeper guardrail evaluation, or lets you switch to Guardrail Core manually.</p>
             </div>
           </div>
 
@@ -532,9 +648,9 @@
       <div class="orvyn-dark-cta__box">
         <div class="orvyn-dark-cta__content">
           <div class="orvyn-bot-badge">O</div>
-          <h2 class="orvyn-dark-cta__title">Ready to hand off your first queue?</h2>
-          <p class="orvyn-dark-cta__desc">
-            Set your approval rules in two minutes and keep full control over every high-stakes action.
+          <h2 class="orvyn-dark-cta__title" id="darkCtaTitle">Ready for a calmer, more intentional day?</h2>
+          <p class="orvyn-dark-cta__desc" id="darkCtaDesc">
+            Set your personal limits once and keep control over every message and spend.
           </p>
           <a href="#get-started" class="orvyn-price-btn orvyn-price-btn--white" data-open-modal="signup">Get started free</a>
         </div>
@@ -550,7 +666,7 @@
           <span class="orvyn-brand__mark">O</span>
           <span>Orvyn</span>
         </a>
-        <p>Guarded AI operations platform built for human-in-the-loop precision.</p>
+        <p>Guarded AI platform built for human-in-the-loop precision.</p>
       </div>
 
       <div class="orvyn-footer__col">
@@ -562,7 +678,7 @@
 
       <div class="orvyn-footer__col">
         <h4>Resources</h4>
-        <a href="#impact">Case Studies</a>
+        <a href="#impact" data-business-only hidden>Case Studies</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -588,17 +704,17 @@
         <h3 id="orvynModalTitle">Get started with Orvyn</h3>
         <button type="button" class="orvyn-modal__close" data-close-modal aria-label="Close modal">×</button>
       </div>
-      <p class="orvyn-modal__desc">
-        Connect your workspace rules and test guarded agent workflows in minutes.
+      <p class="orvyn-modal__desc" id="orvynModalDesc">
+        Set your personal guardrails and start with 0 € Free or upgrade anytime.
       </p>
       <form class="orvyn-modal__form" id="orvynModalForm">
         <label class="orvyn-modal__field">
-          <span>Work email</span>
-          <input type="email" required placeholder="you@company.com" />
+          <span id="modalEmailLabel">Email</span>
+          <input type="email" required placeholder="you@example.com" />
         </label>
         <label class="orvyn-modal__field">
-          <span>Default approval cap ($)</span>
-          <input type="number" min="0" step="50" value="500" />
+          <span id="modalCapLabel">Default approval cap (€)</span>
+          <input type="number" min="0" step="10" value="50" />
         </label>
         <button type="submit" class="orvyn-btn-dark orvyn-modal__submit">Continue to Orvyn</button>
       </form>

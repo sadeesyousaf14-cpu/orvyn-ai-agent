@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 import json
 import logging
@@ -15,12 +16,13 @@ logger = logging.getLogger(__name__)
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+OLLAMA_MODEL = (os.getenv("OLLAMA_MODEL") or "qwen2.5:1.5b").strip() or "qwen2.5:1.5b"
 
 SYSTEM_PROMPT = (
-    "You are Orvyn, a guarded AI operations co-pilot. "
-    "Help operators triage support tickets, review refund/order exceptions, "
-    "check delayed shipments, and prepare clear action drafts or escalation summaries. "
+    "You are Orvyn, a guarded AI operations and personal co-pilot. "
+    "Help operators triage support tickets, review refund or order exceptions, "
+    "check delayed shipments, plan daily focus blocks, and prepare clear action drafts "
+    "or escalation summaries. "
     "When live external data is not included in the prompt, clearly note what data is missing "
     "and still provide a practical checklist, draft response, or risk breakdown. "
     "Never claim destructive actions or external sends occurred without human approval."
@@ -50,45 +52,80 @@ class OllamaProvider:
         base_url: str = OLLAMA_BASE_URL,
         default_model: str = OLLAMA_MODEL,
     ):
-        self.base_url = base_url.rstrip("/")
-        self.default_model = default_model
+        self.base_url = (base_url or OLLAMA_BASE_URL).rstrip("/")
+        self.default_model = (default_model or "qwen2.5:1.5b").strip()
 
         req = Request(f"{self.base_url}/api/tags", method="GET")
         with urlopen(req, timeout=1.5) as resp:
             if resp.status != 200:
                 raise RuntimeError(f"Ollama tags check failed with HTTP {resp.status}")
 
-    def generate(self, prompt: str, model: str = "auto") -> str:
+    def _resolve_model(self, model: str) -> str:
         selected = (model or "").strip().lower()
-        target_model = (
-            self.default_model
-            if selected in {"", "auto", "grok", "flash", "pro"}
-            else model
-        )
+        if selected in {
+            "",
+            "auto",
+            "guardrail",
+            "guardrail core",
+            "grok",
+            "flash",
+            "pro",
+        }:
+            return self.default_model
+        return model.strip()
 
-        payload = json.dumps(
+    def _build_payload(self, prompt: str, model: str, stream: bool) -> bytes:
+        target_model = self._resolve_model(model)
+        return json.dumps(
             {
                 "model": target_model,
                 "system": SYSTEM_PROMPT,
                 "prompt": prompt,
-                "stream": False,
+                "stream": stream,
                 "options": {
                     "temperature": 0.3,
-                    "num_predict": 300,
+                    "num_predict": 180,
                 },
             }
         ).encode("utf-8")
 
+    def generate(self, prompt: str, model: str = "auto") -> str:
         req = Request(
             f"{self.base_url}/api/generate",
-            data=payload,
+            data=self._build_payload(prompt=prompt, model=model, stream=False),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
 
         with urlopen(req, timeout=120) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            return (data.get("response") or "").strip()
+            response_text = (data.get("response") or "").strip()
+            if not response_text:
+                raise RuntimeError("Ollama returned an empty response")
+            return response_text
+
+    def stream(self, prompt: str, model: str = "auto") -> Iterator[str]:
+        req = Request(
+            f"{self.base_url}/api/generate",
+            data=self._build_payload(prompt=prompt, model=model, stream=True),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        with urlopen(req, timeout=120) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if not line:
+                    continue
+                try:
+                    chunk = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                token = chunk.get("response") or ""
+                if token:
+                    yield token
+                if chunk.get("done"):
+                    break
 
 
 class GeminiProvider:
@@ -105,7 +142,7 @@ class GeminiProvider:
             return "gemini-2.5-pro"
         if selected in {"flash", "fast"}:
             return "gemini-2.5-flash"
-        if selected in {"", "auto"}:
+        if selected in {"", "auto", "guardrail", "guardrail core"}:
             return self.default_model
         return model.strip()
 
@@ -168,7 +205,7 @@ def get_llm_provider() -> LLMProvider:
         "yes",
         "on",
     }
-    ollama_model = (os.getenv("OLLAMA_MODEL") or "llama3.2:3b").strip()
+    ollama_model = (os.getenv("OLLAMA_MODEL") or "qwen2.5:1.5b").strip()
     signature = f"gem:{bool(gemini_key)}|ollama:{use_ollama}:{ollama_model}"
 
     if _cached_provider is not None and _cached_signature == signature:
@@ -198,6 +235,18 @@ def get_llm_provider() -> LLMProvider:
 def ask_llm(message: str, model: str = "auto") -> str:
     provider = get_llm_provider()
     return provider.generate(message, model=model)
+
+
+def stream_llm(message: str, model: str = "auto") -> Iterator[str]:
+    provider = get_llm_provider()
+
+    if isinstance(provider, OllamaProvider):
+        yield from provider.stream(message, model=model)
+        return
+
+    full_text = provider.generate(message, model=model)
+    if full_text:
+        yield full_text
 
 
 def ask_with_rag(question: str, context: list[str], model: str = "auto") -> str:
